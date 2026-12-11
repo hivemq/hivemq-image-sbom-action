@@ -1,0 +1,713 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:bf745f0f-2cb7-4378-97b2-6b74b4fdab0d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-10T12:30:09+01:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "anchore",
+          "name": "syft",
+          "version": "1.57.2"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "2c3eb1a0b26930a2",
+      "type": "container",
+      "name": "hivemq/mqtt-cli",
+      "version": "sha256:bb2eae01a452a6c99945ecb609388d789515802cd1825b9384681df9efcbf33a"
+    },
+    "properties": [
+      {
+        "name": "syft:image:labels:com.hivemq.patch",
+        "value": "custom"
+      },
+      {
+        "name": "syft:image:labels:com.hivemq.patch.source",
+        "value": "eclipse-temurin:25-jre-resolute"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.base.digest",
+        "value": "sha256:1e7c7628a7039379d9c207e91f9532e13cfae43482c2f5c82b6efc901a0d853f"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.base.name",
+        "value": "eclipse-temurin:25-jre-resolute"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.created",
+        "value": "2026-11-23T15:48:40.751463+00:00"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.description",
+        "value": "The Ubuntu container image maintained by Canonical\n\nUbuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.\nIt is the world's most popular operating system across public clouds and OpenStack clouds.\nIt is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.\nFast, secure and simple, Ubuntu powers millions of PCs worldwide.\n"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.title",
+        "value": "ubuntu"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.version",
+        "value": "26.04"
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04&package-id=d0b555d78d9d2bf0",
+      "type": "library",
+      "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+      "name": "adduser",
+      "version": "3.153ubuntu1",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:adduser:adduser:3.153ubuntu1:*:*:*:*:*:*:*",
+      "purl": "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "dpkg-db-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "deb"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "dpkg-db-entry"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:0f9169a80fd4c70b61b3d2f60ffa964ad9f64a0fb8abcf66f50334b794dc110e"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/var/lib/dpkg/status"
+        },
+        {
+          "name": "syft:location:1:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:1:path",
+          "value": "/usr/share/doc/adduser/copyright"
+        },
+        {
+          "name": "syft:location:2:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:2:path",
+          "value": "/var/lib/dpkg/info/adduser.conffiles"
+        },
+        {
+          "name": "syft:location:3:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:3:path",
+          "value": "/var/lib/dpkg/info/adduser.md5sums"
+        },
+        {
+          "name": "syft:location:4:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:4:path",
+          "value": "/var/lib/dpkg/info/adduser.list"
+        },
+        {
+          "name": "syft:location:5:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:5:path",
+          "value": "/var/lib/dpkg/info/adduser.postrm"
+        },
+        {
+          "name": "syft:location:6:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:6:path",
+          "value": "/var/lib/dpkg/info/adduser.preinst"
+        },
+        {
+          "name": "syft:metadata:installedSize",
+          "value": "437"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/canonical/pebble@v1.33.3-0.20261021134118-f036f355de35?package-id=fdd167d0331e4fb6",
+      "type": "library",
+      "name": "github.com/canonical/pebble",
+      "version": "v1.33.3-0.20261021134118-f036f355de35",
+      "cpe": "cpe:2.3:a:canonical:pebble:v1.33.3-0.20261021134118-f036f355de35:*:*:*:*:*:*:*",
+      "purl": "pkg:golang/github.com/canonical/pebble@v1.33.3-0.20261021134118-f036f355de35",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "go-module-binary-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "go"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "go-module"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "go-module-buildinfo-entry"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:3c7800c452bd4c947dec045a278222202f8c9ab67626452146456aa02ca85676"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/usr/bin/pebble"
+        },
+        {
+          "name": "syft:metadata:architecture",
+          "value": "amd64"
+        },
+        {
+          "name": "syft:metadata:goCompiledVersion",
+          "value": "go1.27.3"
+        },
+        {
+          "name": "syft:metadata:mainModule",
+          "value": "github.com/canonical/pebble"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/com.google.guava/guava@33.7.2-jre?package-id=061c2a329193ef44",
+      "type": "library",
+      "group": "com.google.guava",
+      "name": "guava",
+      "version": "33.7.2-jre",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:com.google.guava:guava:33.7.2-jre:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/com.google.guava/guava@33.7.2-jre",
+      "externalReferences": [
+        {
+          "url": "",
+          "hashes": [
+            {
+              "alg": "SHA-1",
+              "content": "e70def5b06cfb109ea050de99870e79c8ce80dbc"
+            }
+          ],
+          "type": "build-meta"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:google:guava:33.7.2-jre:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:guava:guava:33.7.2-jre:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:ceeb73a02b7abc4d864fbd129b6ad320ef427f513853f8b5e0fea1e426bbf0c7"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/app/libs/guava-33.7.2-jre.jar"
+        },
+        {
+          "name": "syft:metadata:-:artifactID",
+          "value": "guava"
+        },
+        {
+          "name": "syft:metadata:-:groupID",
+          "value": "com.google.guava"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/app/libs/guava-33.7.2-jre.jar"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/jrt-fs/jrt-fs@25.0.5.1?package-id=b5ad90affe861283",
+      "type": "library",
+      "name": "jrt-fs",
+      "version": "25.0.5.1",
+      "cpe": "cpe:2.3:a:oracle-corporation:jrt-fs:25.0.5.1:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/jrt-fs/jrt-fs@25.0.5.1",
+      "externalReferences": [
+        {
+          "url": "",
+          "hashes": [
+            {
+              "alg": "SHA-1",
+              "content": "c3731659acbfa5d6f4e9c8c2e4e1219bb26facf8"
+            }
+          ],
+          "type": "build-meta"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle-corporation:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle_corporation:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle_corporation:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:eclipse-adoptium:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:eclipse-adoptium:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:eclipse_adoptium:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:eclipse_adoptium:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt-fs:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt-fs:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt_fs:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt_fs:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/java/openjdk/lib/jrt-fs.jar"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/java/openjdk/lib/jrt-fs.jar"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.7?arch=amd64&distro=ubuntu-26.04&package-id=ceb3164146d7d34e&upstream=glibc",
+      "type": "library",
+      "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+      "name": "libc6",
+      "version": "2.43-2ubuntu2.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        },
+        {
+          "license": {
+            "id": "BSL-1.0"
+          }
+        },
+        {
+          "license": {
+            "id": "FSFAP"
+          }
+        },
+        {
+          "license": {
+            "id": "GFDL-1.3-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "ISC"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.1-only"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.1-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-3.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "SunPro"
+          }
+        },
+        {
+          "license": {
+            "id": "Unicode-DFS-2016"
+          }
+        },
+        {
+          "license": {
+            "name": "BSD-3-clause-Berkeley"
+          }
+        },
+        {
+          "license": {
+            "name": "BSD-3-clause-Carnegie"
+          }
+        },
+        {
+          "license": {
+            "name": "BSD-3-clause-Oracle"
+          }
+        },
+        {
+          "license": {
+            "name": "BSD-3-clause-WIDE"
+          }
+        },
+        {
+          "license": {
+            "name": "BSD-like-Spencer"
+          }
+        },
+        {
+          "license": {
+            "name": "CORE-MATH"
+          }
+        },
+        {
+          "license": {
+            "name": "Carnegie"
+          }
+        },
+        {
+          "license": {
+            "name": "DEC"
+          }
+        },
+        {
+          "license": {
+            "name": "GPL-2+-with-link-exception"
+          }
+        },
+        {
+          "license": {
+            "name": "IBM"
+          }
+        },
+        {
+          "license": {
+            "name": "Inner-Net"
+          }
+        },
+        {
+          "license": {
+            "name": "LGPL-2.1+-with-link-exception"
+          }
+        },
+        {
+          "license": {
+            "name": "MIT-like-Lord"
+          }
+        },
+        {
+          "license": {
+            "name": "PCRE"
+          }
+        },
+        {
+          "license": {
+            "name": "Univ-Coimbra"
+          }
+        },
+        {
+          "license": {
+            "name": "public-domain"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:libc6:libc6:2.43-2ubuntu2.7:*:*:*:*:*:*:*",
+      "purl": "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.7?arch=amd64&distro=ubuntu-26.04&upstream=glibc",
+      "externalReferences": [
+        {
+          "url": "pkg:deb/ubuntu/glibc@2.43-2ubuntu2.7?arch=source&distro=ubuntu-26.04",
+          "type": "source-distribution"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "dpkg-db-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "deb"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "dpkg-db-entry"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:0f9169a80fd4c70b61b3d2f60ffa964ad9f64a0fb8abcf66f50334b794dc110e"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/var/lib/dpkg/status"
+        },
+        {
+          "name": "syft:location:1:layerID",
+          "value": "sha256:3c7800c452bd4c947dec045a278222202f8c9ab67626452146456aa02ca85676"
+        },
+        {
+          "name": "syft:location:1:path",
+          "value": "/usr/share/doc/libc6/copyright"
+        },
+        {
+          "name": "syft:location:2:layerID",
+          "value": "sha256:3c7800c452bd4c947dec045a278222202f8c9ab67626452146456aa02ca85676"
+        },
+        {
+          "name": "syft:location:2:path",
+          "value": "/var/lib/dpkg/info/libc6:amd64.conffiles"
+        },
+        {
+          "name": "syft:location:3:layerID",
+          "value": "sha256:3c7800c452bd4c947dec045a278222202f8c9ab67626452146456aa02ca85676"
+        },
+        {
+          "name": "syft:location:3:path",
+          "value": "/var/lib/dpkg/info/libc6:amd64.md5sums"
+        },
+        {
+          "name": "syft:metadata:installedSize",
+          "value": "5799"
+        },
+        {
+          "name": "syft:metadata:source",
+          "value": "glibc"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:generic/oracle/openjdk@25.0.5.1%2B2-LTS?package-id=e82a60d0ac9a6a99&repository_url=https%3A%2F%2Fgithub.com%2Fadoptium%2Fjdk25u.git",
+      "type": "application",
+      "name": "openjdk",
+      "version": "25.0.5.1+2-LTS",
+      "cpe": "cpe:2.3:a:oracle:openjdk:25.0.5.1:*:*:*:*:*:*:*",
+      "purl": "pkg:generic/oracle/openjdk@25.0.5.1%2B2-LTS?repository_url=https%3A%2F%2Fgithub.com%2Fadoptium%2Fjdk25u.git",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-jvm-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "binary"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-jvm-installation"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/java/openjdk/release"
+        }
+      ]
+    },
+    {
+      "bom-ref": "os:ubuntu@26.04",
+      "type": "operating-system",
+      "name": "ubuntu",
+      "version": "26.04",
+      "description": "Ubuntu 26.04.1 LTS",
+      "swid": {
+        "tagId": "ubuntu",
+        "name": "ubuntu",
+        "version": "26.04"
+      },
+      "externalReferences": [
+        {
+          "url": "https://bugs.launchpad.net/ubuntu/",
+          "type": "issue-tracker"
+        },
+        {
+          "url": "https://www.ubuntu.com/",
+          "type": "website"
+        },
+        {
+          "url": "https://help.ubuntu.com/",
+          "comment": "support",
+          "type": "other"
+        },
+        {
+          "url": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+          "comment": "privacyPolicy",
+          "type": "other"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:distro:extendedSupport",
+          "value": "false"
+        },
+        {
+          "name": "syft:distro:id",
+          "value": "ubuntu"
+        },
+        {
+          "name": "syft:distro:idLike:0",
+          "value": "debian"
+        },
+        {
+          "name": "syft:distro:prettyName",
+          "value": "Ubuntu 26.04.1 LTS"
+        },
+        {
+          "name": "syft:distro:versionCodename",
+          "value": "resolute"
+        },
+        {
+          "name": "syft:distro:versionID",
+          "value": "26.04"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04&package-id=d0b555d78d9d2bf0"
+    },
+    {
+      "ref": "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.7?arch=amd64&distro=ubuntu-26.04&package-id=ceb3164146d7d34e&upstream=glibc"
+    },
+    {
+      "ref": "pkg:golang/github.com/canonical/pebble@v1.33.3-0.20261021134118-f036f355de35?package-id=fdd167d0331e4fb6"
+    }
+  ]
+}

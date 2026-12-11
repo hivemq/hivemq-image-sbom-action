@@ -1,0 +1,442 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:4f93715f-7db7-4243-9302-d625949efb5c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-10T09:14:41+01:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "anchore",
+          "name": "syft",
+          "version": "1.57.2"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "b764f385407fdd19",
+      "type": "container",
+      "name": "public.ecr.aws/hivemq/hivemq-coffee",
+      "version": "25-jre-resolute"
+    },
+    "properties": [
+      {
+        "name": "syft:image:labels:com.hivemq.patch",
+        "value": "custom"
+      },
+      {
+        "name": "syft:image:labels:com.hivemq.patch.source",
+        "value": "public.ecr.aws/hivemq/hivemq-os:resolute"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.base.digest",
+        "value": "sha256:976b7a8906fd5b2c4d5d1452cdba34882fdd6321c7a4a46355009051068af403"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.base.name",
+        "value": "public.ecr.aws/hivemq/hivemq-os:resolute"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.created",
+        "value": "2026-11-23T15:48:40.751463+00:00"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.description",
+        "value": "The Ubuntu container image maintained by Canonical\n\nUbuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.\nIt is the world's most popular operating system across public clouds and OpenStack clouds.\nIt is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.\nFast, secure and simple, Ubuntu powers millions of PCs worldwide.\n"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.title",
+        "value": "ubuntu"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.version",
+        "value": "26.04"
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04&package-id=d0b555d78d9d2bf0",
+      "type": "library",
+      "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+      "name": "adduser",
+      "version": "3.153ubuntu1",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:adduser:adduser:3.153ubuntu1:*:*:*:*:*:*:*",
+      "purl": "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "dpkg-db-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "deb"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "dpkg-db-entry"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/var/lib/dpkg/status"
+        },
+        {
+          "name": "syft:location:1:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:1:path",
+          "value": "/usr/share/doc/adduser/copyright"
+        },
+        {
+          "name": "syft:location:2:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:2:path",
+          "value": "/var/lib/dpkg/info/adduser.conffiles"
+        },
+        {
+          "name": "syft:location:3:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:3:path",
+          "value": "/var/lib/dpkg/info/adduser.md5sums"
+        },
+        {
+          "name": "syft:location:4:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:4:path",
+          "value": "/var/lib/dpkg/info/adduser.list"
+        },
+        {
+          "name": "syft:location:5:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:5:path",
+          "value": "/var/lib/dpkg/info/adduser.postrm"
+        },
+        {
+          "name": "syft:location:6:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:6:path",
+          "value": "/var/lib/dpkg/info/adduser.preinst"
+        },
+        {
+          "name": "syft:metadata:installedSize",
+          "value": "437"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:deb/ubuntu/hivemq-zulu25-jre@25.0.5.1-1%2Br3?arch=all&distro=ubuntu-26.04&package-id=8b1e1b58a6d5c7ec",
+      "type": "library",
+      "publisher": "HiveMQ",
+      "name": "hivemq-zulu25-jre",
+      "version": "25.0.5.1-1+r3",
+      "cpe": "cpe:2.3:a:hivemq-zulu25-jre:hivemq-zulu25-jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*",
+      "purl": "pkg:deb/ubuntu/hivemq-zulu25-jre@25.0.5.1-1%2Br3?arch=all&distro=ubuntu-26.04",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "dpkg-db-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "deb"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "dpkg-db-entry"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-zulu25-jre:hivemq_zulu25_jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_zulu25_jre:hivemq-zulu25-jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_zulu25_jre:hivemq_zulu25_jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-zulu25:hivemq-zulu25-jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-zulu25:hivemq_zulu25_jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_zulu25:hivemq-zulu25-jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_zulu25:hivemq_zulu25_jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq:hivemq-zulu25-jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq:hivemq_zulu25_jre:25.0.5.1-1\\+r3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/var/lib/dpkg/status"
+        },
+        {
+          "name": "syft:location:1:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:1:path",
+          "value": "/var/lib/dpkg/info/hivemq-zulu25-jre.md5sums"
+        },
+        {
+          "name": "syft:location:2:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:2:path",
+          "value": "/var/lib/dpkg/info/hivemq-zulu25-jre.list"
+        },
+        {
+          "name": "syft:metadata:installedSize",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/jrt-fs/jrt-fs@25.0.5.1?package-id=7ccf3b7ffeae6437",
+      "type": "library",
+      "name": "jrt-fs",
+      "version": "25.0.5.1",
+      "cpe": "cpe:2.3:a:azul-systems\\,-inc-:jrt-fs:25.0.5.1:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/jrt-fs/jrt-fs@25.0.5.1",
+      "externalReferences": [
+        {
+          "url": "",
+          "hashes": [
+            {
+              "alg": "SHA-1",
+              "content": "b5d9cfb9c927d3dfb17ccb155f57553f09753b5b"
+            }
+          ],
+          "type": "build-meta"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:azul-systems\\,-inc-:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:azul_systems\\,_inc_:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:azul_systems\\,_inc_:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle-corporation:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle-corporation:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle_corporation:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle_corporation:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt-fs:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt-fs:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt_fs:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt_fs:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/java/openjdk/lib/jrt-fs.jar"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/java/openjdk/lib/jrt-fs.jar"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:generic/azul/zulu@25.0.5.1%2B2-LTS?package-id=3b93960d66175199",
+      "type": "application",
+      "name": "zulu",
+      "version": "25.0.5.1+2-LTS",
+      "cpe": "cpe:2.3:a:azul:zulu:25.0.5.1:*:*:*:*:*:*:*",
+      "purl": "pkg:generic/azul/zulu@25.0.5.1%2B2-LTS",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-jvm-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "binary"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-jvm-installation"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle:openjdk:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/java/openjdk/release"
+        }
+      ]
+    },
+    {
+      "bom-ref": "os:ubuntu@26.04",
+      "type": "operating-system",
+      "name": "ubuntu",
+      "version": "26.04",
+      "description": "Ubuntu 26.04.1 LTS",
+      "swid": {
+        "tagId": "ubuntu",
+        "name": "ubuntu",
+        "version": "26.04"
+      },
+      "externalReferences": [
+        {
+          "url": "https://bugs.launchpad.net/ubuntu/",
+          "type": "issue-tracker"
+        },
+        {
+          "url": "https://www.ubuntu.com/",
+          "type": "website"
+        },
+        {
+          "url": "https://help.ubuntu.com/",
+          "comment": "support",
+          "type": "other"
+        },
+        {
+          "url": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+          "comment": "privacyPolicy",
+          "type": "other"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:distro:extendedSupport",
+          "value": "false"
+        },
+        {
+          "name": "syft:distro:id",
+          "value": "ubuntu"
+        },
+        {
+          "name": "syft:distro:idLike:0",
+          "value": "debian"
+        },
+        {
+          "name": "syft:distro:prettyName",
+          "value": "Ubuntu 26.04.1 LTS"
+        },
+        {
+          "name": "syft:distro:versionCodename",
+          "value": "resolute"
+        },
+        {
+          "name": "syft:distro:versionID",
+          "value": "26.04"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04&package-id=d0b555d78d9d2bf0"
+    }
+  ]
+}

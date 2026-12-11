@@ -1,0 +1,216 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:12f4b5f4-236c-49b6-ac21-419915d6b0f1",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-11T09:31:54+01:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "anchore",
+          "name": "syft",
+          "version": "1.57.2"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "6319114a1809d217",
+      "type": "container",
+      "name": "hivemq/hivemq-platform-operator-init",
+      "version": "2.4.0"
+    },
+    "properties": [
+      {
+        "name": "syft:image:labels:org.opencontainers.image.description",
+        "value": "HiveMQ Platform Operator Init container image"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.source",
+        "value": "https://github.com/hivemq/hivemq-platform-operator"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.vendor",
+        "value": "HiveMQ"
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:generic/busybox@1.38.0?package-id=b42fb417fc668909",
+      "type": "application",
+      "name": "busybox",
+      "version": "1.38.0",
+      "cpe": "cpe:2.3:a:busybox:busybox:1.38.0:*:*:*:*:*:*:*",
+      "purl": "pkg:generic/busybox@1.38.0",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "binary-classifier-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "binary"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "binary-signature"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:6cd030ace585499136a675899c23aeddcf4ae8065a8d35f016a132bfdc3b4aed"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/bin/busybox"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/commons-beanutils/commons-beanutils@1.11.0?package-id=721ceedb5533567f",
+      "type": "library",
+      "group": "commons-beanutils",
+      "name": "commons-beanutils",
+      "version": "1.11.0",
+      "cpe": "cpe:2.3:a:apache:commons-beanutils:1.11.0:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/commons-beanutils/commons-beanutils@1.11.0",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:apache:commons_beanutils:1.11.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:apache:commons:1.11.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:73feff312bce8b1537c2cffdcd76713f9719ceb83abdc3fe0224051371823e33"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/hivemq-platform-operator-init/extensions/hivemq-dns-cluster-discovery/hivemq-dns-cluster-discovery-4.4.12.jar"
+        },
+        {
+          "name": "syft:metadata:-:artifactID",
+          "value": "commons-beanutils"
+        },
+        {
+          "name": "syft:metadata:-:groupID",
+          "value": "commons-beanutils"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/hivemq-platform-operator-init/extensions/hivemq-dns-cluster-discovery/hivemq-dns-cluster-discovery-4.4.12.jar:commons-beanutils:commons-beanutils"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/commons-collections/commons-collections@3.2.2?package-id=633e2ee696673dce",
+      "type": "library",
+      "group": "commons-collections",
+      "name": "commons-collections",
+      "version": "3.2.2",
+      "cpe": "cpe:2.3:a:apache:commons-collections:3.2.2:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/commons-collections/commons-collections@3.2.2",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:apache:commons_collections:3.2.2:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:apache:commons:3.2.2:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:73feff312bce8b1537c2cffdcd76713f9719ceb83abdc3fe0224051371823e33"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/hivemq-platform-operator-init/extensions/hivemq-dns-cluster-discovery/hivemq-dns-cluster-discovery-4.4.12.jar"
+        },
+        {
+          "name": "syft:metadata:-:artifactID",
+          "value": "commons-collections"
+        },
+        {
+          "name": "syft:metadata:-:groupID",
+          "value": "commons-collections"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/hivemq-platform-operator-init/extensions/hivemq-dns-cluster-discovery/hivemq-dns-cluster-discovery-4.4.12.jar:commons-collections:commons-collections"
+        }
+      ]
+    },
+    {
+      "bom-ref": "os:busybox@1.38.0",
+      "type": "operating-system",
+      "name": "busybox",
+      "version": "1.38.0",
+      "description": "BusyBox v1.38.0",
+      "swid": {
+        "tagId": "busybox",
+        "name": "busybox",
+        "version": "1.38.0"
+      },
+      "properties": [
+        {
+          "name": "syft:distro:extendedSupport",
+          "value": "false"
+        },
+        {
+          "name": "syft:distro:id",
+          "value": "busybox"
+        },
+        {
+          "name": "syft:distro:idLike:0",
+          "value": "busybox"
+        },
+        {
+          "name": "syft:distro:prettyName",
+          "value": "BusyBox v1.38.0"
+        },
+        {
+          "name": "syft:distro:versionID",
+          "value": "1.38.0"
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}

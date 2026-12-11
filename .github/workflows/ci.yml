@@ -1,0 +1,92 @@
+name: CI
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    # the base images change nightly; a change of their Java runtime vendor fails here before a release does
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    name: Unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unit tests
+        run: PYTHONPATH=lib python3 -m unittest discover -s tests -t . -v
+      - name: shellcheck
+        run: |
+          shellcheck -x bin/image-sbom lib/tools.sh tests/*.sh scripts/*.sh
+
+  unit-python-3-11:
+    name: Unit tests on Python 3.11, the oldest the script takes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Unit tests
+        run: PYTHONPATH=lib python3 -m unittest discover -s tests -t . -v
+
+  grype:
+    name: grype matches the runtime entry
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/grype.sh
+
+  referrers:
+    name: count SBOM attestations on Docker Hub, read-only
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/referrers.sh
+
+  e2e:
+    name: publish, verify and rerun against a local registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/e2e.sh
+
+  base-images:
+    name: Base image ${{ matrix.image }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - public.ecr.aws/hivemq/hivemq-coffee:21-jre-noble
+          - public.ecr.aws/hivemq/hivemq-coffee:25-jre-resolute
+          - public.ecr.aws/hivemq/library/eclipse-temurin:21-jre-noble
+          - public.ecr.aws/hivemq/library/eclipse-temurin:25-jre-resolute
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: generate
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: bin/image-sbom generate --base-image --image "$IMAGE" --version "${IMAGE##*:}" --out out

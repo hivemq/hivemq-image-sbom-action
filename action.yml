@@ -1,0 +1,63 @@
+name: Image SBOM
+description: Writes, attests and checks the CycloneDX SBOM of each platform image of a pushed image
+inputs:
+  command:
+    description: generate, publish or verify
+    default: publish
+  image:
+    description: The pushed image as <repository>:<tag>
+    required: true
+  version:
+    description: The release version, written on the SBOM's top-level component (generate and publish)
+    required: false
+  out:
+    description: The directory for the SBOM files and their .sha256 files; give each image its own directory
+    default: image-sbom
+  license:
+    description: SPDX id or LicenseRef- of the product license (generate and publish)
+    required: false
+  license-url:
+    description: URL of the product license terms (generate and publish)
+    required: false
+  license-text:
+    description: Text of the product license terms, or a statement of them (generate and publish)
+    required: false
+  no-java-runtime:
+    description: true for an image without a Java runtime, such as the operator's init image (generate and publish)
+    default: 'false'
+  key:
+    description: The cosign key that signs the attestations (publish)
+    default: env://COSIGN_PRIVATE_KEY
+  public-key:
+    description: The cosign public key that checks them (publish and verify)
+    default: https://www.hivemq.com/cosign.pub
+runs:
+  using: composite
+  steps:
+    - name: Image SBOM
+      shell: bash
+      # inputs reach the script as environment variables only, never as text inside the script
+      env:
+        INPUT_COMMAND: ${{ inputs.command }}
+        INPUT_IMAGE: ${{ inputs.image }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_OUT: ${{ inputs.out }}
+        INPUT_LICENSE: ${{ inputs.license }}
+        INPUT_LICENSE_URL: ${{ inputs.license-url }}
+        INPUT_LICENSE_TEXT: ${{ inputs.license-text }}
+        INPUT_NO_JAVA_RUNTIME: ${{ inputs.no-java-runtime }}
+        INPUT_KEY: ${{ inputs.key }}
+        INPUT_PUBLIC_KEY: ${{ inputs.public-key }}
+      run: |
+        args=(--image "$INPUT_IMAGE" --out "$INPUT_OUT")
+        # verify refuses the options of the SBOM's content
+        if [[ "$INPUT_COMMAND" != verify ]]; then
+          if [[ -n "$INPUT_VERSION" ]]; then args+=(--version "$INPUT_VERSION"); fi
+          if [[ -n "$INPUT_LICENSE" ]]; then args+=(--license "$INPUT_LICENSE"); fi
+          if [[ -n "$INPUT_LICENSE_URL" ]]; then args+=(--license-url "$INPUT_LICENSE_URL"); fi
+          if [[ -n "$INPUT_LICENSE_TEXT" ]]; then args+=(--license-text "$INPUT_LICENSE_TEXT"); fi
+          if [[ "$INPUT_NO_JAVA_RUNTIME" == true ]]; then args+=(--no-java-runtime); fi
+        fi
+        if [[ "$INPUT_COMMAND" != generate ]]; then args+=(--public-key "$INPUT_PUBLIC_KEY"); fi
+        if [[ "$INPUT_COMMAND" == publish ]]; then args+=(--key "$INPUT_KEY"); fi
+        "${GITHUB_ACTION_PATH}/bin/image-sbom" "$INPUT_COMMAND" "${args[@]}"

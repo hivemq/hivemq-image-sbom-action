@@ -1,0 +1,46 @@
+{
+  "artifacts": [
+    {
+      "id": "3b93960d66175199",
+      "name": "zulu",
+      "version": "25.0.5.1+2-LTS",
+      "type": "binary",
+      "foundBy": "java-jvm-cataloger",
+      "locations": [
+        {
+          "path": "/opt/java/openjdk/release",
+          "layerID": "sha256:10a5481dfa91d8b054e0ab55261e3b072a7958e661f2fecb071e213bff824bd6",
+          "accessPath": "/opt/java/openjdk/release"
+        }
+      ],
+      "licenses": [],
+      "language": "",
+      "cpes": [
+        {
+          "cpe": "cpe:2.3:a:azul:zulu:25.0.5.1:*:*:*:*:*:*:*",
+          "source": "declared"
+        },
+        {
+          "cpe": "cpe:2.3:a:oracle:openjdk:25.0.5.1:*:*:*:*:*:*:*",
+          "source": "declared"
+        }
+      ],
+      "purl": "pkg:generic/azul/zulu@25.0.5.1%2B2-LTS",
+      "metadataType": "java-jvm-installation",
+      "metadata": {
+        "release": {
+          "implementor": "Azul Systems, Inc.",
+          "implementorVersion": "Zulu25.38+201-CA",
+          "javaRuntimeVersion": "25.0.5.1+2-LTS",
+          "javaVersion": "25.0.5.1",
+          "javaVersionDate": "2026-11-17",
+          "libc": "gnu",
+          "osArch": "x86_64",
+          "osName": "Linux",
+          "source": ".:git:3288a9e4a54f",
+          "imageType": "JRE"
+        }
+      }
+    }
+  ]
+}

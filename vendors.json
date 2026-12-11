@@ -1,0 +1,28 @@
+{
+  "vendors": [
+    {
+      "implementor": "Eclipse Adoptium",
+      "name": "temurin",
+      "supplier": "Eclipse Adoptium",
+      "purlNamespace": "adoptium"
+    },
+    {
+      "implementor": "Azul Systems, Inc.",
+      "name": "zulu",
+      "supplier": "Azul Systems, Inc.",
+      "purlNamespace": "azul"
+    },
+    {
+      "implementor": "Amazon.com Inc.",
+      "name": "corretto",
+      "supplier": "Amazon.com Inc.",
+      "purlNamespace": "amazon"
+    },
+    {
+      "implementor": "SAP SE",
+      "name": "sapmachine",
+      "supplier": "SAP SE",
+      "purlNamespace": "sap"
+    }
+  ]
+}

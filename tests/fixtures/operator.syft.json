@@ -1,0 +1,50 @@
+{
+  "artifacts": [
+    {
+      "id": "e82a60d0ac9a6a99",
+      "name": "openjdk",
+      "version": "25.0.5.1+2-LTS",
+      "type": "binary",
+      "foundBy": "java-jvm-cataloger",
+      "locations": [
+        {
+          "path": "/opt/java/openjdk/release",
+          "layerID": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd",
+          "accessPath": "/opt/java/openjdk/release"
+        }
+      ],
+      "licenses": [],
+      "language": "",
+      "cpes": [
+        {
+          "cpe": "cpe:2.3:a:oracle:openjdk:25.0.5.1:*:*:*:*:*:*:*",
+          "source": "declared"
+        }
+      ],
+      "purl": "pkg:generic/oracle/openjdk@25.0.5.1%2B2-LTS?repository_url=https%3A%2F%2Fgithub.com%2Fadoptium%2Fjdk25u.git",
+      "metadataType": "java-jvm-installation",
+      "metadata": {
+        "release": {
+          "implementor": "Eclipse Adoptium",
+          "implementorVersion": "Temurin-25.0.5.1+2",
+          "javaRuntimeVersion": "25.0.5.1+2-LTS",
+          "javaVersion": "25.0.5.1",
+          "javaVersionDate": "2026-11-17",
+          "libc": "gnu",
+          "osArch": "x86_64",
+          "osName": "Linux",
+          "source": ".:git:1513e3f76ff3",
+          "buildSource": "git:8d9fd6fa96e5066571a13823b07c2934e5958d8b",
+          "buildSourceRepo": "https://github.com/adoptium/temurin-build.git",
+          "sourceRepo": "https://github.com/adoptium/jdk25u.git",
+          "fullVersion": "25.0.5.1+2-LTS",
+          "semanticVersion": "25.0.5.1+2",
+          "buildInfo": "OS: Linux Version: 6.8.0-1070-azure",
+          "jvmVariant": "Hotspot",
+          "jvmVersion": "25.0.5.1+2-LTS",
+          "imageType": "JRE"
+        }
+      }
+    }
+  ]
+}

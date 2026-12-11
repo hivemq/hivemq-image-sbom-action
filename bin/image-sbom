@@ -1,0 +1,610 @@
+#!/usr/bin/env bash
+# Writes, attests and checks the CycloneDX SBOM of each platform image of a pushed image; see README.md.
+set -Eeuo pipefail
+shopt -s inherit_errexit
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly ROOT
+# what cosign 2.6.6, checking the bundle form, says about a digest without a verified SBOM attestation: no bundle
+# at all, bundles of which none verified, and only bundles of other predicate types
+readonly ABSENT='no valid bundles exist in registry|no matching attestations|none of the attestations matched'
+readonly INDEX_TYPE=application/vnd.oci.image.index.v1+json
+
+usage() {
+  cat <<'EOF'
+Usage:
+  image-sbom generate --image <repository>:<tag> --version <version> --out <dir> <license> [--no-java-runtime]
+  image-sbom generate --image <repository>:<tag> --version <version> --out <dir> --base-image
+  image-sbom publish  --image <repository>:<tag> --version <version> --out <dir> <license>
+                      --key <cosign key> --public-key <cosign public key> [--no-java-runtime]
+  image-sbom verify   --image <repository>:<tag> --out <dir> --public-key <cosign public key>
+
+<license> is --license <SPDX id or LicenseRef-> --license-url <url> [--license-text <text>].
+An option given an empty value counts as absent.
+generate  writes <out>/<name>-<tag>-linux-<arch>.cdx.json and its .sha256 for each platform image, <name> being the
+          last part of the repository, only when every platform image's SBOM passes the checks.
+publish   reuses the SBOM of each platform image that already carries a verified SBOM attestation, generates the
+          others, attests them on their platform image and every missing one on the index, then verifies.
+generate and publish first remove this release's files of an earlier run from <out> and stop on other SBOM files there.
+verify    checks that each platform image and the index carry the files of <out> as verified attestations.
+Options:
+--no-java-runtime  the image ships no Java runtime, such as the operator's init image; a runtime found fails.
+--base-image       scans a base image to check its runtime entry; no license options, no --no-java-runtime.
+
+Environment: REGISTRY_USERNAME and REGISTRY_PASSWORD log crane, syft and cosign in to the image's registry;
+COSIGN_PASSWORD unlocks the key; IMAGE_SBOM_TOOLS_DIR names the cache of the pinned tools (~/.cache/hivemq-image-sbom
+unless set); IMAGE_SBOM_USE_PATH=1 takes the tools from PATH instead of the pinned downloads (local development);
+IMAGE_SBOM_ATTEST_FLAGS and IMAGE_SBOM_VERIFY_FLAGS add cosign flags, split at spaces with no quoting, for tests
+against a local registry only.
+EOF
+}
+
+# a command line the script cannot run; exit code 2 tells it apart from a failed step
+usage_error() {
+  log "$*; see image-sbom --help"
+  exit 2
+}
+
+fail() {
+  echo "image-sbom: $*" >&2
+  exit 1
+}
+
+log() {
+  echo "image-sbom: $*" >&2
+}
+
+# names the statement that stopped the script when a command fails without saying why, such as syft, which prints
+# nothing with --quiet; python names its own problems, so for a py call only the caller is named; the script then
+# exits with 1 whatever the command's status, which keeps 2 for usage errors
+on_error() {
+  local status=$? command=$1
+  ((BASH_SUBSHELL == 0)) || return 0
+  if [[ "${FUNCNAME[1]:-}" == py ]]; then
+    log "stopped in ${FUNCNAME[2]:-main} (line ${BASH_LINENO[1]})"
+  else
+    log "stopped in ${FUNCNAME[1]:-main} (line ${BASH_LINENO[0]}): ${command} exited with ${status}"
+  fi
+  exit 1
+}
+trap 'on_error "$BASH_COMMAND"' ERR
+
+# shellcheck source=lib/tools.sh
+source "${ROOT}/lib/tools.sh"
+
+py() {
+  PYTHONSAFEPATH=1 PYTHONPATH="${ROOT}/lib" python3 -m image_sbom "$@"
+}
+
+parse_args() {
+  COMMAND=${1:-}
+  case $COMMAND in
+    generate | publish | verify) ;;
+    -h | --help) usage; exit 0 ;;
+    '') usage >&2; exit 2 ;;
+    *) usage_error "unknown command '${COMMAND}'" ;;
+  esac
+  shift
+  IMAGE='' VERSION='' OUT='' KEY='' PUBLIC_KEY='' BASE_IMAGE='' NO_JAVA_RUNTIME=''
+  LICENSE='' LICENSE_URL='' LICENSE_TEXT=''
+  while (($#)); do
+    case $1 in
+      --base-image) BASE_IMAGE=1; shift; continue ;;
+      --no-java-runtime) NO_JAVA_RUNTIME=1; shift; continue ;;
+      -h | --help) usage; exit 0 ;;
+      --image | --version | --out | --key | --public-key | --license | --license-url | --license-text) ;;
+      *) usage_error "unknown argument $1" ;;
+    esac
+    (($# >= 2)) || usage_error "$1 needs a value"
+    case $1 in
+      --image) IMAGE=$2 ;;
+      --version) VERSION=$2 ;;
+      --out) OUT=$2 ;;
+      --key) KEY=$2 ;;
+      --public-key) PUBLIC_KEY=$2 ;;
+      --license) LICENSE=$2 ;;
+      --license-url) LICENSE_URL=$2 ;;
+      --license-text) LICENSE_TEXT=$2 ;;
+    esac
+    shift 2
+  done
+  # an empty value counts as absent, as an empty pipeline parameter or action input means the option was not given;
+  # the --option=value form keeps a value that starts with - from reading as an option of the Python commands
+  LICENSE_ARGS=()
+  [[ -z "$LICENSE" ]] || LICENSE_ARGS+=("--license=${LICENSE}")
+  [[ -z "$LICENSE_URL" ]] || LICENSE_ARGS+=("--license-url=${LICENSE_URL}")
+  [[ -z "$LICENSE_TEXT" ]] || LICENSE_ARGS+=("--license-text=${LICENSE_TEXT}")
+}
+
+option_of() {
+  local option=${1,,}
+  printf -- '--%s' "${option//_/-}"
+}
+
+require() {
+  local name
+  for name in "$@"; do
+    [[ -n "${!name}" ]] || usage_error "$(option_of "$name") is required"
+  done
+}
+
+refuse() {
+  local name
+  for name in "$@"; do
+    [[ -z "${!name}" ]] || usage_error "$(option_of "$name") is not for ${COMMAND}"
+  done
+}
+
+# a value of whitespace only is a mistake, not an absent option, and so is one that is not UTF-8, which the SBOM could
+# not hold; blank by Python's str.strip(), as own_license judges the license text
+refuse_bad_values() {
+  local name answer
+  for name in "$@"; do
+    [[ -n "${!name}" ]] || continue
+    answer=0
+    python3 -c '
+import sys
+try:
+    sys.argv[1].encode("utf-8")
+except UnicodeEncodeError:
+    sys.exit(3)
+sys.exit(not sys.argv[1].strip())' "${!name}" || answer=$?
+    case $answer in
+      0) ;;
+      1) usage_error "$(option_of "$name") is blank" ;;
+      3) usage_error "$(option_of "$name") is not UTF-8" ;;
+      *) fail "cannot check $(option_of "$name")" ;;
+    esac
+  done
+}
+
+# writes crane's, syft's and cosign's registry login into a Docker configuration of this run, which keeps the
+# password off every command line; crane does not check it, so wrong credentials show up at the first pull
+login() {
+  [[ -n "${REGISTRY_USERNAME:-}" ]] || return 0
+  export DOCKER_CONFIG="${WORK_ROOT}/docker"
+  mkdir -p "$DOCKER_CONFIG"
+  local host
+  host=$(py registry-host --repository "$REPOSITORY")
+  printf '%s' "${REGISTRY_PASSWORD:-}" | "$CRANE" auth login "$host" -u "$REGISTRY_USERNAME" --password-stdin \
+    >/dev/null 2>&1 || fail "cannot write the registry login for ${host}"
+  unset REGISTRY_PASSWORD
+}
+
+# sets INDEX_DIGEST and PLATFORMS ("<digest> <arch>" per linux platform image)
+resolve_platforms() {
+  local listing line
+  INDEX_DIGEST=$("$CRANE" digest "${REPOSITORY}:${TAG}")
+  listing=$("$CRANE" manifest "${REPOSITORY}@${INDEX_DIGEST}" | py platforms)
+  PLATFORMS=()
+  while IFS= read -r line; do
+    PLATFORMS+=("$line")
+  done <<<"$listing"
+}
+
+# sets REPOSITORY and TAG; an image that is not <repository>:<tag> is a mistake of the command line, which python names
+read_image() {
+  local parts answer=0
+  parts=$(py split-image -- "$1") || answer=$?
+  case $answer in
+    0) ;;
+    3) usage_error "--image is not a valid <repository>:<tag>" ;;
+    *) fail "cannot read --image '$1'" ;;
+  esac
+  { IFS= read -r REPOSITORY; IFS= read -r TAG; } <<<"$parts"
+}
+
+# license options that are not valid are a mistake of the command line, which python names
+check_license() {
+  local answer=0
+  py check-license ${LICENSE_ARGS[@]+"${LICENSE_ARGS[@]}"} || answer=$?
+  case $answer in
+    0) ;;
+    3) usage_error "the license options are not valid" ;;
+    *) fail "cannot check the license options" ;;
+  esac
+}
+
+check_python() {
+  python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || fail "needs python3 3.11 or later"
+}
+
+name_of() {
+  py file-name --repository "$REPOSITORY" --tag "$TAG" --arch "$1"
+}
+
+# runs before any download or registry call, so that a run failing at any step leaves no SBOM file of this release in
+# <out>: removes this release's files of an earlier run, any architecture, then fails on any other SBOM file, hidden
+# ones included, which a reused workspace would otherwise upload along with this run's (only a different image whose
+# file names are the same goes unnoticed); files reach <out> only through publish_files
+prepare_out() {
+  local file base prefix others=()
+  # the file name up to the architecture, from the name of a made-up architecture x
+  prefix=$(name_of x)
+  prefix=${prefix%x.cdx.json}
+  mkdir -p "$OUT"
+  for file in "$OUT"/*.cdx.json "$OUT"/*.cdx.json.sha256 "$OUT"/.*.cdx.json "$OUT"/.*.cdx.json.sha256 \
+    "$OUT"/.cdx.json "$OUT"/.cdx.json.sha256; do
+    [[ -e "$file" || -L "$file" ]] || continue
+    base=$(basename "$file")
+    # the quoted prefix matches literally, dots of the tag included
+    if [[ "$base" =~ ^"$prefix"[a-z0-9]+\.cdx\.json(\.sha256)?$ ]]; then
+      rm -f -- "$file"
+    else
+      others+=("'${base}'")
+    fi
+  done
+  ((${#others[@]} == 0)) || fail "${OUT} holds ${others[*]}, which this run does not write"
+}
+
+# writes the checked SBOM of one platform image into the work directory
+scan_platform() {
+  local digest=$1 arch=$2 work="${WORK_ROOT}/${2}" name
+  name=$(name_of "$arch")
+  mkdir -p "${work}/plugin"
+  log "scanning ${REPOSITORY}@${digest} (${arch})"
+  if ! SYFT_FILE_METADATA_SELECTION=none SYFT_CHECK_FOR_APP_UPDATE=false \
+    "$SYFT" scan "registry:${REPOSITORY}@${digest}" \
+    --output "cyclonedx-json@1.6=${work}/scan.cdx.json" --output "syft-json=${work}/scan.syft.json" \
+    >"${work}/syft.log" 2>&1; then
+    cat "${work}/syft.log" >&2
+    fail "syft could not scan ${REPOSITORY}@${digest}"
+  fi
+  "$CRANE" export "${REPOSITORY}@${digest}" - | py extract --out "${work}/plugin"
+  py postprocess --scan-cdx "${work}/scan.cdx.json" --scan-syft "${work}/scan.syft.json" \
+    --plugin-dir "${work}/plugin" --vendors "${ROOT}/vendors.json" --repository "$REPOSITORY" --tag "$TAG" \
+    "--version=${VERSION}" --digest "$digest" --arch "$arch" ${LICENSE_ARGS[@]+"${LICENSE_ARGS[@]}"} \
+    ${BASE_IMAGE:+--base-image} ${NO_JAVA_RUNTIME:+--no-java-runtime} --out "${WORK_ROOT}/${name}"
+  # the CycloneDX CLI prints the reasons on stdout
+  if ! DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$CYCLONEDX" validate --input-file "${WORK_ROOT}/${name}" \
+    --input-version v1_6 --fail-on-errors >"${work}/validate.log" 2>&1; then
+    cat "${work}/validate.log" >&2
+    fail "the SBOM of ${REPOSITORY}@${digest} is not a valid CycloneDX 1.6 document"
+  fi
+}
+
+# writes the .sha256 of every platform image's SBOM next to it in the work directory, once all of them exist
+seal_files() {
+  local entry name
+  for entry in "${PLATFORMS[@]}"; do
+    name=$(name_of "${entry#* }")
+    py sha256 "${WORK_ROOT}/${name}" >"${WORK_ROOT}/${name}.sha256"
+  done
+}
+
+# moves every platform image's SBOM and its .sha256 into <out>, the last step of a run that succeeded; a move that
+# fails, such as one across filesystems that runs out of space, takes back the files already moved
+publish_files() {
+  local entry name names=() moved=()
+  # the names first, so that nothing but the moves runs once the first file is in <out>
+  for entry in "${PLATFORMS[@]}"; do
+    names+=("$(name_of "${entry#* }")")
+  done
+  for name in "${names[@]}"; do
+    moved+=("${OUT}/${name}" "${OUT}/${name}.sha256")
+    if ! mv -f "${WORK_ROOT}/${name}" "${WORK_ROOT}/${name}.sha256" "${OUT}/"; then
+      rm -f -- "${moved[@]}"
+      fail "cannot move ${name} into ${OUT}; it holds no SBOM file of this run"
+    fi
+  done
+  for name in "${names[@]}"; do
+    log "wrote ${OUT}/${name}"
+  done
+}
+
+# find_attestations <ref> <file> [<note>] writes the verified SBOM attestations of a digest into a file, one per line,
+# and returns 1 when the digest carries none; the note goes into the message of any other failure; the bundle format
+# is named, so that cosign reports a failed lookup instead of falling back to the tag form
+find_attestations() {
+  local ref=$1 out=$2 note=${3:-}
+  if "$COSIGN" verify-attestation --type cyclonedx --key "$PUBLIC_KEY" --new-bundle-format=true \
+    ${VERIFY_FLAGS[@]+"${VERIFY_FLAGS[@]}"} "$ref" >"$out" 2>"${out}.err"; then
+    return 0
+  fi
+  grep -Eq "$ABSENT" "${out}.err" && return 1
+  cat "${out}.err" >&2
+  fail "cosign could not check the attestations of ${ref}${note:+; ${note}}"
+}
+
+# returns 0 when the attestations in a file carry exactly the bytes of an SBOM file, 1 when not; fails on a problem
+carries() {
+  local answer=0
+  py predicate --match "$1" <"$2" || answer=$?
+  case $answer in
+    0) return 0 ;;
+    3) return 1 ;;
+    *) fail "cannot read the attestations in $2" ;;
+  esac
+}
+
+# fetches a registry API address with a pull token of this run into a file, its headers into a second one, and
+# prints the HTTP status; curl retries a timeout and HTTP 408, 429, 500, 502, 503 and 504
+registry_get() {
+  local url=$1 out=$2
+  curl -q -sSg --connect-timeout 10 --max-time 60 --retry 3 -o "$out" -D "${out}.headers" -w '%{http_code}' \
+    -H "@${WORK_ROOT}/auth-header" -H "Accept: ${INDEX_TYPE}" "$url" || fail "cannot reach ${url}"
+}
+
+# last_header <headers file> <name>: prints a header of the last response in a headers file curl wrote, matching the
+# name in any case and trimming the value as Go does; curl keeps the responses of retried attempts and of a proxy's
+# CONNECT in the same file
+last_header() {
+  local file=$1 wanted=${2,,} line name value='' found=''
+  while IFS= read -r line; do
+    line=${line%$'\r'}
+    if [[ "$line" == HTTP/* ]]; then
+      value='' found=''
+      continue
+    fi
+    name=${line%%:*}
+    [[ -z "$found" && "$line" == *:* && "${name,,}" == "$wanted" ]] || continue
+    value=${line#*:}
+    value=${value#"${value%%[![:space:]]*}"}
+    value=${value%"${value##*[![:space:]]}"}
+    found=1
+  done <"$file"
+  printf '%s' "$value"
+}
+
+# referrer_listing <digest> <file> writes the referrers index the registry lists for a digest into a file, and sets
+# REFERRERS_VIA to api, fallback-tag or none, the way it got it, which tests/referrers.sh checks
+# shellcheck disable=SC2034
+referrer_listing() {
+  local digest=$1 listing=$2 urls api fallback schemes ping status type link token_log="${WORK_ROOT}/token.log"
+  urls=$(py registry-urls --repository "$REPOSITORY" --digest "$digest")
+  { read -r api; read -r fallback; read -r schemes; } <<<"$urls"
+  # go-containerregistry, which cosign uses, takes plain http only for a local or private registry that https leaves
+  # without an answer it accepts (200 or 401 on /v2/)
+  if [[ "$schemes" == plain-http ]]; then
+    ping=$(curl -q -sg -o /dev/null --connect-timeout 10 --max-time 30 -w '%{http_code}' "${api%%/v2/*}/v2/" || true)
+    if [[ "$ping" != 200 && "$ping" != 401 ]]; then
+      api="http://${api#https://}" fallback="http://${fallback#https://}"
+    fi
+  fi
+  # the header goes to curl as a file, so that the token stays off the command line
+  (umask 077 && "$CRANE" auth token -H "$REPOSITORY" >"${WORK_ROOT}/auth-header" 2>"$token_log") ||
+    : >"${WORK_ROOT}/auth-header"
+  status=$(registry_get "$api" "$listing")
+  type=$(last_header "${listing}.headers" content-type)
+  # go-containerregistry, which cosign uses, takes these answers as a registry without the referrers API
+  if [[ "$status" == 200 && "$type" != "$INDEX_TYPE" ]]; then
+    status=404
+  fi
+  case $status in
+    200) REFERRERS_VIA=api ;;
+    400 | 404 | 406)
+      # the fallback tag of the OCI distribution specification; no such tag means no referrers
+      status=$(registry_get "$fallback" "$listing")
+      case $status in
+        200) REFERRERS_VIA='fallback-tag' ;;
+        404) REFERRERS_VIA=none; echo '{}' >"$listing" ;;
+        *) cat "$token_log" >&2; fail "reading the referrers tag of ${digest} answered HTTP ${status}" ;;
+      esac
+      ;;
+    *) cat "$token_log" >&2; fail "listing the referrers of ${digest} answered HTTP ${status}" ;;
+  esac
+  # a listing in several pages could hide an attestation, and cosign reads only the first page either
+  link=$(last_header "${listing}.headers" link)
+  if [[ -n "$link" ]]; then
+    fail "the registry lists the referrers of ${digest} in several pages, which this check does not follow"
+  fi
+}
+
+# prints how many SBOM attestation bundles the registry lists for a digest, verified or not; cosign reports a bundle
+# that fails to verify as no attestation, and attesting again would leave two SBOMs on the digest
+sbom_bundles() {
+  local digest=$1 refs ref layer answer count=0
+  local listing="${WORK_ROOT}/referrers.json" bundle="${WORK_ROOT}/bundle.json"
+  referrer_listing "$digest" "$listing"
+  refs=$(py referrer-digests <"$listing")
+  for ref in $refs; do
+    layer=$("$CRANE" manifest "${REPOSITORY}@${ref}" | py bundle-layer)
+    [[ -n "$layer" ]] || continue
+    "$CRANE" blob "${REPOSITORY}@${layer}" >"$bundle"
+    answer=0
+    py sbom-bundle <"$bundle" || answer=$?
+    case $answer in
+      0) count=$((count + 1)) ;;
+      3) ;;
+      *) fail "cannot read the Sigstore bundle ${layer} of ${digest}" ;;
+    esac
+  done
+  echo "$count"
+}
+
+# expect_bundles <digest> <verified> <cosign's output> fails before attesting a digest that already carries an SBOM
+# bundle which did not verify, and shows what cosign said about the bundles it rejected
+expect_bundles() {
+  local digest=$1 verified=$2 reasons=$3 listed
+  listed=$(sbom_bundles "$digest")
+  if ((listed > verified)); then
+    cat "$reasons" >&2
+    fail "${REPOSITORY}@${digest} carries ${listed} SBOM attestations, ${verified} of them verified; nothing attested"
+  fi
+}
+
+attest() {
+  log "attesting $(basename "$1") on $2"
+  "$COSIGN" attest --yes --type cyclonedx --predicate "$1" --key "$KEY" --new-bundle-format=true \
+    ${ATTEST_FLAGS[@]+"${ATTEST_FLAGS[@]}"} "$2"
+}
+
+# reads --public-key once into the work directory, so that the key compared with --key is the key every check uses
+fetch_public_key() {
+  local file="${WORK_ROOT}/public.pem"
+  case ${PUBLIC_KEY,,} in
+    https://*) curl -q -fsSLg --proto '=https' --connect-timeout 10 --max-time 60 --retry 3 -o "$file" "$PUBLIC_KEY" ||
+      fail "cannot download ${PUBLIC_KEY}" ;;
+    *) cp -- "$PUBLIC_KEY" "$file" 2>/dev/null || fail "--public-key is neither an https URL nor a readable file" ;;
+  esac
+  PUBLIC_KEY=$file
+}
+
+# an attestation signed with another key cannot be verified, so a rerun would not see it and would attest again
+check_key_pair() {
+  local actual
+  if ! actual=$("$COSIGN" public-key --key "$KEY" 2>"${WORK_ROOT}/public-key.log"); then
+    cat "${WORK_ROOT}/public-key.log" >&2
+    fail "cosign cannot read the key --key names"
+  fi
+  [[ "$(tr -d '[:space:]' <<<"$actual")" == "$(tr -d '[:space:]' <"$PUBLIC_KEY")" ]] ||
+    fail "--key does not belong to --public-key; nothing was attested"
+}
+
+generate() {
+  local entry
+  for entry in "${PLATFORMS[@]}"; do
+    scan_platform "${entry% *}" "${entry#* }"
+  done
+  seal_files
+  publish_files
+}
+
+# a rerun completes what is missing: cosign stores each attestation as a new referrer, so attesting a digest again
+# would leave two SBOMs on it; nothing is attested before every platform image's SBOM has passed the checks
+publish() {
+  check_key_pair
+  local entry digest arch name verified found="${WORK_ROOT}/found.jsonl" index="${WORK_ROOT}/index.jsonl"
+  local attest_on_platform=() on_index=()
+  if find_attestations "${REPOSITORY}@${INDEX_DIGEST}" "$index" "nothing was attested"; then
+    verified=$(py predicate --count <"$index")
+    expect_bundles "$INDEX_DIGEST" "$verified" "${index}.err"
+  else
+    expect_bundles "$INDEX_DIGEST" 0 "${index}.err"
+    : >"$index"
+  fi
+  for entry in "${PLATFORMS[@]}"; do
+    digest=${entry% *} arch=${entry#* }
+    name=$(name_of "$arch")
+    if find_attestations "${REPOSITORY}@${digest}" "$found" "nothing was attested"; then
+      py predicate --write "${WORK_ROOT}/${name}" --vendors "${ROOT}/vendors.json" "--version=${VERSION}" \
+        --digest "$digest" --arch "$arch" --index "$index" ${LICENSE_ARGS[@]+"${LICENSE_ARGS[@]}"} \
+        ${NO_JAVA_RUNTIME:+--no-java-runtime} <"$found"
+      verified=$(py predicate --count <"$found")
+      expect_bundles "$digest" "$verified" "${found}.err"
+      log "${REPOSITORY}@${digest} already carries an SBOM attestation; it becomes ${name}"
+    else
+      expect_bundles "$digest" 0 "${found}.err"
+      log "${REPOSITORY}@${digest} carries no SBOM attestation yet"
+      scan_platform "$digest" "$arch"
+      attest_on_platform+=("$entry")
+    fi
+  done
+  seal_files
+  for entry in "${PLATFORMS[@]}"; do
+    name=$(name_of "${entry#* }")
+    if [[ ! -s "$index" ]] || ! carries "${WORK_ROOT}/${name}" "$index"; then
+      on_index+=("$name")
+    fi
+  done
+  for entry in ${attest_on_platform[@]+"${attest_on_platform[@]}"}; do
+    name=$(name_of "${entry#* }")
+    attest "${WORK_ROOT}/${name}" "${REPOSITORY}@${entry% *}"
+  done
+  for name in ${on_index[@]+"${on_index[@]}"}; do
+    attest "${WORK_ROOT}/${name}" "${REPOSITORY}@${INDEX_DIGEST}"
+  done
+  # the files reach <out> only once their attestations verify, so a pipeline never uploads unattested SBOMs
+  if ((${#attest_on_platform[@]} + ${#on_index[@]} > 0)); then
+    verify_with_retries "$WORK_ROOT"
+  else
+    verify "$WORK_ROOT"
+  fi
+  publish_files
+}
+
+# verify_with_retries <folder> runs verify up to three times: a registry may list a new referrer only a moment after
+# the push, and a rerun that saw no attestation yet would attest again; verify runs in the background so that errexit
+# still applies inside it
+verify_with_retries() {
+  local attempt status
+  for attempt in 1 2 3; do
+    status=0
+    verify "$1" &
+    wait $! || status=$?
+    ((status != 0)) || return 0
+    ((attempt < 3)) || fail "the attestations of this run did not verify in three attempts"
+    log "trying verify again in $((attempt * 10)) seconds, as the registry may not list the new attestations yet"
+    sleep $((attempt * 10))
+  done
+}
+
+# verify [<folder>] checks the SBOM files of a folder, <out> unless named, against the verified attestations
+verify() {
+  local dir=${1:-${OUT}} entry digest name count
+  local index="${WORK_ROOT}/verify-index.jsonl" platform="${WORK_ROOT}/verify-platform.jsonl"
+  if ! find_attestations "${REPOSITORY}@${INDEX_DIGEST}" "$index"; then
+    cat "${index}.err" >&2
+    fail "the index ${REPOSITORY}@${INDEX_DIGEST} carries no verified SBOM attestation"
+  fi
+  count=$(py predicate --count <"$index")
+  ((count <= ${#PLATFORMS[@]})) || log "warning: the index carries ${count} SBOM attestations"
+  for entry in "${PLATFORMS[@]}"; do
+    digest=${entry% *}
+    name=$(name_of "${entry#* }")
+    [[ -f "${dir}/${name}" && -f "${dir}/${name}.sha256" ]] || fail "${dir}/${name} or its .sha256 is missing"
+    [[ "$(cat "${dir}/${name}.sha256")" == "$(py sha256 "${dir}/${name}")" ]] ||
+      fail "${dir}/${name}.sha256 does not match ${dir}/${name}"
+    if ! find_attestations "${REPOSITORY}@${digest}" "$platform"; then
+      cat "${platform}.err" >&2
+      fail "${REPOSITORY}@${digest} carries no verified SBOM attestation"
+    fi
+    count=$(py predicate --count <"$platform")
+    ((count == 1)) || log "warning: ${REPOSITORY}@${digest} carries ${count} SBOM attestations"
+    carries "${dir}/${name}" "$platform" || fail "the attestation on ${digest} does not carry ${name}"
+    carries "${dir}/${name}" "$index" || fail "the index does not carry ${name}"
+  done
+  log "verified the SBOM attestations of ${REPOSITORY}:${TAG} (${INDEX_DIGEST})"
+}
+
+main() {
+  parse_args "$@"
+  case $COMMAND in
+    generate)
+      require IMAGE VERSION OUT
+      if [[ -n "$BASE_IMAGE" ]]; then
+        [[ -z "${LICENSE}${LICENSE_URL}${LICENSE_TEXT}" ]] || usage_error "a base image takes no license options"
+        [[ -z "$NO_JAVA_RUNTIME" ]] || usage_error "--no-java-runtime is not for a base image"
+      else
+        require LICENSE LICENSE_URL
+      fi
+      refuse KEY PUBLIC_KEY
+      ;;
+    publish) require IMAGE VERSION OUT LICENSE LICENSE_URL KEY PUBLIC_KEY; refuse BASE_IMAGE ;;
+    verify)
+      require IMAGE OUT PUBLIC_KEY
+      refuse VERSION LICENSE LICENSE_URL LICENSE_TEXT KEY BASE_IMAGE NO_JAVA_RUNTIME
+      ;;
+  esac
+  [[ "${PUBLIC_KEY,,}" != http://* ]] || usage_error "--public-key must be an https URL or a file"
+  check_python
+  refuse_bad_values IMAGE VERSION OUT KEY PUBLIC_KEY LICENSE LICENSE_URL LICENSE_TEXT
+  # a path that starts with - would read as an option of mkdir, mv and the Python commands
+  [[ "$OUT" != -* ]] || OUT="./${OUT}"
+  read_image "$IMAGE"
+  [[ -z "$LICENSE" ]] || check_license
+  [[ "$COMMAND" == verify ]] || prepare_out
+  read -r -a ATTEST_FLAGS <<<"${IMAGE_SBOM_ATTEST_FLAGS:-}"
+  read -r -a VERIFY_FLAGS <<<"${IMAGE_SBOM_VERIFY_FLAGS:-}"
+  if [[ -n "${IMAGE_SBOM_ATTEST_FLAGS:-}${IMAGE_SBOM_VERIFY_FLAGS:-}" ]]; then
+    log "warning: extra cosign flags are set, which are meant for tests against a local registry"
+  fi
+  # without a password in the environment cosign would wait for one at a prompt
+  export COSIGN_PASSWORD="${COSIGN_PASSWORD-}"
+  WORK_ROOT=$(mktemp -d)
+  trap 'rm -rf "$WORK_ROOT"' EXIT
+  [[ "$COMMAND" == generate ]] || fetch_public_key
+  case $COMMAND in
+    generate) install_tools syft crane cyclonedx ;;
+    publish) install_tools syft crane cosign cyclonedx ;;
+    verify) install_tools crane cosign ;;
+  esac
+  login
+  resolve_platforms
+  "$COMMAND"
+}
+
+# sourced by the tests for its functions; run as a command otherwise
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi

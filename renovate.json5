@@ -1,0 +1,30 @@
+{
+    $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+    extends: [
+        'local>hivemq/renovate-config:default.json5',
+    ],
+    customManagers: [
+        {
+            customType: 'regex',
+            description: 'Pinned tools; scripts/update-checksums.sh brings the checksums on the branch along',
+            managerFilePatterns: [
+                '/^tools\\.env$/',
+            ],
+            datasourceTemplate: 'github-releases',
+            matchStrings: [
+                '# renovate: depName=(?<depName>\\S+)\\n[A-Z]+_VERSION=(?<currentValue>\\S+)',
+            ],
+            extractVersionTemplate: '^v(?<version>.+)$',
+            versioningTemplate: 'semver',
+        },
+    ],
+    packageRules: [
+        {
+            description: 'cosign 3 changes the transparency log and bundle options the attestation step relies on',
+            matchDepNames: [
+                'sigstore/cosign',
+            ],
+            allowedVersions: '<3',
+        },
+    ],
+}

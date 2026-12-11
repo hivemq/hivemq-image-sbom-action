@@ -1,0 +1,650 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:fcfde8cf-83e3-34d6-898c-374a29012f90",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-04T12:27:07Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "CycloneDX",
+          "name": "cyclonedx-gradle-plugin",
+          "version": "3.5.1"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:maven/com.hivemq/hivemq-platform-operator@2.3.2-SNAPSHOT?project_path=%3A",
+      "group": "com.hivemq",
+      "name": "hivemq-platform-operator",
+      "version": "2.3.2-SNAPSHOT",
+      "purl": "pkg:maven/com.hivemq/hivemq-platform-operator@2.3.2-SNAPSHOT?project_path=%3A",
+      "modified": false,
+      "manufacturer": {
+        "name": "HiveMQ GmbH",
+        "contact": [
+          {
+            "email": "security@hivemq.com"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "bsi:component:filename",
+          "value": "hivemq-platform-operator.jar"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/hivemq/hivemq-platform-operator"
+        },
+        {
+          "type": "source-distribution",
+          "url": "https://github.com/hivemq/hivemq-platform-operator"
+        }
+      ]
+    },
+    "manufacturer": {
+      "name": "HiveMQ GmbH",
+      "contact": [
+        {
+          "email": "security@hivemq.com"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.github.ben-manes.caffeine/caffeine@3.3.1?type=jar",
+      "group": "com.github.ben-manes.caffeine",
+      "name": "caffeine",
+      "version": "3.3.1",
+      "description": "A high performance caching library",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "a3e4b1a786869a2c6f840a9f341bd1d0"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "5a27a5d1b7bf7e796b4d90644c53c6c8336bfb09"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "1f916d052a3f8c0c10951f343f043f176ff2d3c2f9e380e15f0be673c5e67c48"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "6cd5efc3f2d4aa58b1f0f68503347a730594a9d308290e94a1cd2a01a1ab0755447e305b08370ed6b66311583e6728c6358c139808cd0a3db4801db7311f9675"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "1271090fb51f73b66ab8bd2567a92b3a28ff3ebd7b88b215ebfaef584ac873db"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "8954f39878ac43b450cd41f310bc55405b984bf29060bdb0cefcf35e688fc76865ee9db232c59e9c079ee45e7714c56e7545f03f440e4b4f080cc2406056f32c"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "a2e11cf101a2c9b7dfdbb52931f20abb88a73825ecc51519f10ea15988d537df8d9e0ec3425c76545e7692b203a9bb02"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "30e62dd97bb68761ea50656699564cfb15b4bddead8fcbb446cb02df19309c7ad89366c2d0be56276f7eebce87e50ce5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        },
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.github.ben-manes.caffeine/caffeine@3.3.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/ben-manes/caffeine"
+        },
+        {
+          "type": "source-distribution",
+          "url": "https://github.com/ben-manes/caffeine"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "caffeine-3.3.1.jar"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ],
+      "manufacturer": {
+        "url": [
+          "https://github.com/ben-manes/caffeine"
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/io.micrometer/micrometer-commons@1.17.2?type=jar",
+      "group": "io.micrometer",
+      "name": "micrometer-commons",
+      "version": "1.17.2",
+      "description": "Module containing common code",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "755b78d949ed4fbb396494d14658a7b9"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "713614728673cc0f57a88ac0a3c7ab7ff5a60824"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "af8c85e879025ce30c381e6810e14c4f52b4150894e36c815860d14763271348"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "22b08371d7eb514e2298f18b75f1e37af43c11ee081c3734cef5b96ca61dbac8d1e66fe74153b8fda5b41c501d782caeb6ecfc066b0362862116a0e621384214"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "e1b39792ac333cdd2d8fc75e8f7b83451d434015814616cb293e589a9a06e7db"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "826e3544cd06ee7a0bc02a05b00cfb74084a2ffe1c4719c3b7ea8ed5457afb0aa8e22e267d95db1485f0f00586022e07d5d8871d5b3c52e776b1d1309b4bc0d3"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "3675235413322d8fd5e6b9dde78e1540bb73e0e90ee64ae9519eabb3ec97e5b45ebdfa8ff09fcc0f3b0b8ab5d1dd1137"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "be9359b05a2831f00df9fd3765ea8e6171f52fcaaa0e8d40ae38d4c66c6ae54407a786b887bd924b9e20f926b8f38038"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        },
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "purl": "pkg:maven/io.micrometer/micrometer-commons@1.17.2?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "micrometer-commons-1.17.2.jar"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/io.micrometer/micrometer-core@1.17.2?type=jar",
+      "group": "io.micrometer",
+      "name": "micrometer-core",
+      "version": "1.17.2",
+      "description": "Core module of Micrometer containing instrumentation API and implementation",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "7ac535cc2a2a99905dcd10d791977d00"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "6fdf2e82cae6c7a302abcf68aef82da98b4fd008"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "e28ddecbd27477cc7020defd1c2061a3d8b6b2e543d90856186711fe7f346532"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "f2bd18483babd0731e8f933a81f129e0746ad44fbf176cdf0c5f94d70f97132b924851a2f5129d275b971ca377ef87087bac3d0b0762597a8ba37747c0a11377"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "aa5195a828ceb80cc9e51fc109545482242f97173e8de42265a3ca8f64406284"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "eb89496f96c7df25b4941f53e4041f4664e96463c1daeea3916e04fa6827807e1e2640f6a4c4dd9400a773a198195c5058bc536a81373e2dcbb5db89919dbba2"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "863df2c5dbba97c2594216f0f13dcd0704346764470f21fab893259eac96c3d9d989fb9770bfafd1c926393a617822b1"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "fc998bf693a5ab5d9b0a0cdfd8c80b78c9ca1f1d7211546e78f8fbdb68f26f879f2ea4ce35ad553f8a8551285f9006f7"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        },
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "purl": "pkg:maven/io.micrometer/micrometer-core@1.17.2?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "micrometer-core-1.17.2.jar"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/io.micrometer/micrometer-observation@1.17.2?type=jar",
+      "group": "io.micrometer",
+      "name": "micrometer-observation",
+      "version": "1.17.2",
+      "description": "Module containing Observation related code",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "3ab8f7e74224319d4c01ef87bab8a0db"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "b069be62d5d1a0f2f61fa8de6dede8f8f0ffc49a"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "d3ff53cfa0532dc1af0de349073f9aeb985e01f4b88c1d904350178805859695"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "e4bd7297b369232053b1a1816f371841d77914f735fc651b711e840b627a787410bf7a4b3d2829d3b244cfcfe0cca71b1c635fda2273750679c3b1d2d8c35fe3"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "bbef966970925b77067dfd5a5b7158b3aff873462edf7386bb49ae663c7ec4ca"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "15a3aca5d0958d80b0106867eac083392ca91c1c9ad32bb53ca0947402b54c01e086e866d8cfb0dd0c83e088bfdbb9dade325243a61ed145d7c7ec5acfe1f6c6"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "ad10b4312377cab9c26a6d67f549409d31bda51ed4025f260c2d309a58c048983f8f5c26fb32eac38544af771b298a58"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "2d269616887799fa498f67dff6285ce54b4ef989f84a2e2da8d5f36bf11be30820819494a9485a5dc19336e96fd01974"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        },
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "purl": "pkg:maven/io.micrometer/micrometer-observation@1.17.2?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "micrometer-observation-1.17.2.jar"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
+      "group": "org.apache.commons",
+      "name": "commons-lang3",
+      "version": "3.21.0",
+      "description": "Apache Commons Lang is a package of Java utility classes for the Java lang packages, classes that could be considered standard to justify their existence in java.lang. The code is tested using the latest revision of the JDK for supported LTS releases: 8, 11, 17, 21, and 25. See https://github.com/apache/commons-lang/blob/master/.github/workflows/maven.yml Please ensure your build environment is up-to-date and kindly report any build issues. Starting with Commons Lang 3.9, we target Java 8 and use those features. For advice on upgrading from 2.x to 3.x, see https://commons.apache.org/lang/article3_0.html",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "74a94a62f74cf1566767a085b3b9c758"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "7bad013a5acee0a078d75fc352a906baa57acb74"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "839bd4a0e63a82334c46f7acad520dac56900c8c4ea3e663811c1e8863de416df2bb8ff334c407caf6cb6d20fb892c6c730d7f271bd59c5c973611ed2f890b37"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "d4c089ab0bf23ff52bfb24f2bb9e2cb629b66efcd43fa263fe4ae5affcbc567f"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "8bf09495990791415be6bbb9f72f2f3f40f4517b2b56501329e8c5ca716381c1858ea75a734b86346b37d8f5a7697f3361c204f3affe3f8fee656ee68a72480f"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "39615b3093cf020161bcdfa6813d0d608892b6a69b6e7d413bc27a9b8c2e4500cb4d0a64f1b2ffd9d0c3b9f611687872"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "54b8b1d35b30254d17751cd0ea42fd51cb8d6511c9aa761b76752396af67e14b16bce998aa8d31da9faa7846ee9cd478"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0",
+            "acknowledgement": "declared"
+          }
+        },
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "build-system",
+          "url": "https://github.com/apache/commons-lang/actions"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://issues.apache.org/jira/browse/LANG"
+        },
+        {
+          "type": "vcs",
+          "url": "https://gitbox.apache.org/repos/asf/commons-lang.git"
+        },
+        {
+          "type": "source-distribution",
+          "url": "https://gitbox.apache.org/repos/asf/commons-lang.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "commons-lang3-3.21.0.jar"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ],
+      "manufacturer": {
+        "url": [
+          "https://gitbox.apache.org/repos/asf/commons-lang.git"
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jspecify/jspecify@1.0.1?type=jar",
+      "group": "org.jspecify",
+      "name": "jspecify",
+      "version": "1.0.1",
+      "description": "An artifact of well-named and well-specified annotations to power static analysis checks",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "d4fe1ea4d953b66fcb1d6043c22bffcf"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "3d60fd98eb8ade73004f4195c37b6317e02cf3d7"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "8f5ca6f5c25ee353bfbe3e5e5cd9847b3b3ed1e954a14a52c9aa016c673e02bfbc2e0f9308ad576c2a58720f8bf2139ad9883c7a881050fe96a2f87e2e623711"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "f9392a7b674c37a7617d7e5ab4a6197c235c0a036244eaf550291d6756c0f1c9"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "3154b4940937103d74b77eede7abc7034168dc986284ef00ab4e4d5b537ed6370c6856787ae50711e62906b3011243c9a656b659ddd025c1e6b828c44b980855"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "f7c6aea402675ed6d9286e6107d4bf6c2d1f757f9fce4c74807cbd43d426569324cf4c7faed28dc777e90ddb3a63db68"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "d462ead4749cc7b404b1699aedf472664e9bb38db769f2ec78a6457d2d080602f673af8b3114724dd92ee2262f464c41"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        },
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jspecify/jspecify@1.0.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/jspecify/jspecify/"
+        },
+        {
+          "type": "source-distribution",
+          "url": "https://github.com/jspecify/jspecify/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "jspecify-1.0.1.jar"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ],
+      "manufacturer": {
+        "url": [
+          "https://github.com/jspecify/jspecify/"
+        ]
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:maven/com.github.ben-manes.caffeine/caffeine@3.3.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/org.jspecify/jspecify@1.0.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/com.hivemq/hivemq-platform-operator@2.3.2-SNAPSHOT?project_path=%3A",
+      "dependsOn": [
+        "pkg:maven/com.github.ben-manes.caffeine/caffeine@3.3.1?type=jar",
+        "pkg:maven/io.micrometer/micrometer-core@1.17.2?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/io.micrometer/micrometer-commons@1.17.2?type=jar",
+      "dependsOn": [
+        "pkg:maven/org.jspecify/jspecify@1.0.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/io.micrometer/micrometer-core@1.17.2?type=jar",
+      "dependsOn": [
+        "pkg:maven/io.micrometer/micrometer-commons@1.17.2?type=jar",
+        "pkg:maven/io.micrometer/micrometer-observation@1.17.2?type=jar",
+        "pkg:maven/org.jspecify/jspecify@1.0.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/io.micrometer/micrometer-observation@1.17.2?type=jar",
+      "dependsOn": [
+        "pkg:maven/io.micrometer/micrometer-commons@1.17.2?type=jar",
+        "pkg:maven/org.jspecify/jspecify@1.0.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar"
+    },
+    {
+      "ref": "pkg:maven/org.jspecify/jspecify@1.0.1?type=jar"
+    }
+  ]
+}

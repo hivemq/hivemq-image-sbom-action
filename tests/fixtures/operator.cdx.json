@@ -1,0 +1,988 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:396ec2cd-3e80-4a65-b76d-cad33da87dba",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-10T10:39:19+01:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "anchore",
+          "name": "syft",
+          "version": "1.57.2"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "800638db6eb07bb4",
+      "type": "container",
+      "name": "hivemq/hivemq-platform-operator",
+      "version": "2.4.0"
+    },
+    "properties": [
+      {
+        "name": "syft:image:labels:com.hivemq.patch",
+        "value": "custom"
+      },
+      {
+        "name": "syft:image:labels:com.hivemq.patch.source",
+        "value": "eclipse-temurin:25-jre-resolute"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.base.digest",
+        "value": "sha256:1e7c7628a7039379d9c207e91f9532e13cfae43482c2f5c82b6efc901a0d853f"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.base.name",
+        "value": "eclipse-temurin:25-jre-resolute"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.created",
+        "value": "2026-11-23T15:48:40.751463+00:00"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.description",
+        "value": "HiveMQ Platform Operator container image"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.source",
+        "value": "https://github.com/hivemq/hivemq-platform-operator"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.title",
+        "value": "ubuntu"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.vendor",
+        "value": "HiveMQ"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.version",
+        "value": "26.04"
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04&package-id=d0b555d78d9d2bf0",
+      "type": "library",
+      "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+      "name": "adduser",
+      "version": "3.153ubuntu1",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:adduser:adduser:3.153ubuntu1:*:*:*:*:*:*:*",
+      "purl": "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "dpkg-db-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "deb"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "dpkg-db-entry"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:a76af13ef2cc9a2cc995c3e95bfe21135d2571fe33e665176cb6e99558c6d8f4"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/var/lib/dpkg/status"
+        },
+        {
+          "name": "syft:location:1:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:1:path",
+          "value": "/usr/share/doc/adduser/copyright"
+        },
+        {
+          "name": "syft:location:2:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:2:path",
+          "value": "/var/lib/dpkg/info/adduser.conffiles"
+        },
+        {
+          "name": "syft:location:3:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:3:path",
+          "value": "/var/lib/dpkg/info/adduser.md5sums"
+        },
+        {
+          "name": "syft:location:4:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:4:path",
+          "value": "/var/lib/dpkg/info/adduser.list"
+        },
+        {
+          "name": "syft:location:5:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:5:path",
+          "value": "/var/lib/dpkg/info/adduser.postrm"
+        },
+        {
+          "name": "syft:location:6:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:6:path",
+          "value": "/var/lib/dpkg/info/adduser.preinst"
+        },
+        {
+          "name": "syft:metadata:installedSize",
+          "value": "437"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.apache.commons/commons-lang3@3.21.0?package-id=a4af6bf9bf39a8a2",
+      "type": "library",
+      "group": "org.apache.commons",
+      "name": "commons-lang3",
+      "version": "3.21.0",
+      "cpe": "cpe:2.3:a:apache:commons-lang3:3.21.0:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/org.apache.commons/commons-lang3@3.21.0",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:apache:commons_lang3:3.21.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:apache:commons:3.21.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:ccb333ea5db5543c242fa6852d81327d8d955f757eada941077b223488d88662"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/hivemq-platform-operator/bin/hivemq-platform-operator.jar"
+        },
+        {
+          "name": "syft:metadata:-:artifactID",
+          "value": "commons-lang3"
+        },
+        {
+          "name": "syft:metadata:-:groupID",
+          "value": "org.apache.commons"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/hivemq-platform-operator/bin/hivemq-platform-operator.jar:org.apache.commons:commons-lang3"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/com.google.errorprone/error_prone_annotations@2.50.0?package-id=32c9d5f094126b51",
+      "type": "library",
+      "group": "com.google.errorprone",
+      "name": "error_prone_annotations",
+      "version": "2.50.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:error-prone-annotations:error-prone-annotations:2.50.0:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/com.google.errorprone/error_prone_annotations@2.50.0",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:error-prone-annotations:error_prone_annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:error_prone_annotations:error-prone-annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:error_prone_annotations:error_prone_annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:com.google.errorprone:error-prone-annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:com.google.errorprone:error_prone_annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:error-prone:error-prone-annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:error-prone:error_prone_annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:error_prone:error-prone-annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:error_prone:error_prone_annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:errorprone:error-prone-annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:errorprone:error_prone_annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:google:error-prone-annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:google:error_prone_annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:error:error-prone-annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:error:error_prone_annotations:2.50.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:ccb333ea5db5543c242fa6852d81327d8d955f757eada941077b223488d88662"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/hivemq-platform-operator/bin/hivemq-platform-operator.jar"
+        },
+        {
+          "name": "syft:metadata:-:artifactID",
+          "value": "error_prone_annotations"
+        },
+        {
+          "name": "syft:metadata:-:groupID",
+          "value": "com.google.errorprone"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/hivemq-platform-operator/bin/hivemq-platform-operator.jar:com.google.errorprone:error_prone_annotations"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/com.kstruct/gethostname4j@1.0.0?package-id=7f9b367dd921d74a",
+      "type": "library",
+      "group": "com.kstruct",
+      "name": "gethostname4j",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License",
+            "url": "http://www.opensource.org/licenses/mit-license.php"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:gethostname4j:gethostname4j:1.0.0:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/com.kstruct/gethostname4j@1.0.0",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:com.kstruct:gethostname4j:1.0.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:kstruct:gethostname4j:1.0.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:ccb333ea5db5543c242fa6852d81327d8d955f757eada941077b223488d88662"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/hivemq-platform-operator/platform-operator-init-app-update/hivemq-platform-operator-init-app-2.4.0.jar"
+        },
+        {
+          "name": "syft:metadata:-:artifactID",
+          "value": "gethostname4j"
+        },
+        {
+          "name": "syft:metadata:-:groupID",
+          "value": "com.kstruct"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/hivemq-platform-operator/platform-operator-init-app-update/hivemq-platform-operator-init-app-2.4.0.jar:com.kstruct:gethostname4j"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/com.hivemq.platform.operator.HiveMQPlatformOperatorMain/hivemq-platform-operator?package-id=65ea74da0d4788b6",
+      "type": "library",
+      "name": "hivemq-platform-operator",
+      "version": "UNKNOWN",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "MIT"
+          }
+        },
+        {
+          "license": {
+            "name": "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:com.hivemq.platform.operator.HiveMQPlatformOperatorMain:HiveMQPlatformOperatorMain:*:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/com.hivemq.platform.operator.HiveMQPlatformOperatorMain/hivemq-platform-operator",
+      "externalReferences": [
+        {
+          "url": "",
+          "hashes": [
+            {
+              "alg": "SHA-1",
+              "content": "be14732290c4d8fecf4725c40480a6a6284c2167"
+            }
+          ],
+          "type": "build-meta"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:com.hivemq.platform.operator.HiveMQPlatformOperatorMain:hivemq-platform-operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:com.hivemq.platform.operator.HiveMQPlatformOperatorMain:hivemq_platform_operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:com.hivemq.platform.operator.HiveMQPlatformOperatorMain:operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:com.hivemq.platform.operator.HiveMQPlatformOperatorMain:platform:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:HiveMQPlatformOperatorMain:HiveMQPlatformOperatorMain:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:HiveMQPlatformOperatorMain:hivemq-platform-operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:HiveMQPlatformOperatorMain:hivemq_platform_operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator:HiveMQPlatformOperatorMain:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator:HiveMQPlatformOperatorMain:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator:hivemq-platform-operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator:hivemq_platform_operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator:hivemq-platform-operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator:hivemq_platform_operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform:HiveMQPlatformOperatorMain:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform:HiveMQPlatformOperatorMain:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform:hivemq-platform-operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform:hivemq_platform_operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform:hivemq-platform-operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform:hivemq_platform_operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:HiveMQPlatformOperatorMain:operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:HiveMQPlatformOperatorMain:platform:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:operator:HiveMQPlatformOperatorMain:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:platform:HiveMQPlatformOperatorMain:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator:operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator:platform:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq:HiveMQPlatformOperatorMain:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator:operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator:platform:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:operator:hivemq-platform-operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:operator:hivemq_platform_operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:platform:hivemq-platform-operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:platform:hivemq_platform_operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq:hivemq-platform-operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq:hivemq_platform_operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform:operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform:platform:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform:operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform:platform:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:operator:operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:operator:platform:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:platform:operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:platform:platform:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq:operator:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq:platform:*:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:ccb333ea5db5543c242fa6852d81327d8d955f757eada941077b223488d88662"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/hivemq-platform-operator/bin/hivemq-platform-operator.jar"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/hivemq-platform-operator/bin/hivemq-platform-operator.jar"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/hivemq-platform-operator-init-app/hivemq-platform-operator-init-app@2.4.0?package-id=2ed0b63e7e2518f4",
+      "type": "library",
+      "name": "hivemq-platform-operator-init-app",
+      "version": "2.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.1-only"
+          }
+        },
+        {
+          "license": {
+            "id": "MIT"
+          }
+        },
+        {
+          "license": {
+            "name": "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:hivemq-platform-operator-init-app:hivemq-platform-operator-init-app:2.4.0:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/hivemq-platform-operator-init-app/hivemq-platform-operator-init-app@2.4.0",
+      "externalReferences": [
+        {
+          "url": "",
+          "hashes": [
+            {
+              "alg": "SHA-1",
+              "content": "17591b5bcd5e7f51f61f066027e354b395ac6f4f"
+            }
+          ],
+          "type": "build-meta"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator-init-app:hivemq_platform_operator_init_app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator_init_app:hivemq-platform-operator-init-app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator_init_app:hivemq_platform_operator_init_app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator-init:hivemq-platform-operator-init-app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator-init:hivemq_platform_operator_init_app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator_init:hivemq-platform-operator-init-app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator_init:hivemq_platform_operator_init_app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator:hivemq-platform-operator-init-app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform-operator:hivemq_platform_operator_init_app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator:hivemq-platform-operator-init-app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform_operator:hivemq_platform_operator_init_app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform:hivemq-platform-operator-init-app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq-platform:hivemq_platform_operator_init_app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform:hivemq-platform-operator-init-app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq_platform:hivemq_platform_operator_init_app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq:hivemq-platform-operator-init-app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:hivemq:hivemq_platform_operator_init_app:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:ccb333ea5db5543c242fa6852d81327d8d955f757eada941077b223488d88662"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/hivemq-platform-operator/platform-operator-init-app-update/hivemq-platform-operator-init-app-2.4.0.jar"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/hivemq-platform-operator/platform-operator-init-app-update/hivemq-platform-operator-init-app-2.4.0.jar"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/jrt-fs/jrt-fs@25.0.5.1?package-id=b5ad90affe861283",
+      "type": "library",
+      "name": "jrt-fs",
+      "version": "25.0.5.1",
+      "cpe": "cpe:2.3:a:oracle-corporation:jrt-fs:25.0.5.1:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/jrt-fs/jrt-fs@25.0.5.1",
+      "externalReferences": [
+        {
+          "url": "",
+          "hashes": [
+            {
+              "alg": "SHA-1",
+              "content": "c3731659acbfa5d6f4e9c8c2e4e1219bb26facf8"
+            }
+          ],
+          "type": "build-meta"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-archive-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "java"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-archive"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle-corporation:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle_corporation:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:oracle_corporation:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:eclipse-adoptium:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:eclipse-adoptium:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:eclipse_adoptium:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:eclipse_adoptium:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt-fs:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt-fs:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt_fs:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt_fs:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt:jrt-fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:jrt:jrt_fs:25.0.5.1:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/java/openjdk/lib/jrt-fs.jar"
+        },
+        {
+          "name": "syft:metadata:virtualPath",
+          "value": "/opt/java/openjdk/lib/jrt-fs.jar"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:generic/oracle/openjdk@25.0.5.1%2B2-LTS?package-id=e82a60d0ac9a6a99&repository_url=https%3A%2F%2Fgithub.com%2Fadoptium%2Fjdk25u.git",
+      "type": "application",
+      "name": "openjdk",
+      "version": "25.0.5.1+2-LTS",
+      "cpe": "cpe:2.3:a:oracle:openjdk:25.0.5.1:*:*:*:*:*:*:*",
+      "purl": "pkg:generic/oracle/openjdk@25.0.5.1%2B2-LTS?repository_url=https%3A%2F%2Fgithub.com%2Fadoptium%2Fjdk25u.git",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "java-jvm-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "binary"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "java-jvm-installation"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:e49778aad502f761586b71e53c64de0a5f1f97dbe7184bc96020c12f4626d0fd"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/opt/java/openjdk/release"
+        }
+      ]
+    },
+    {
+      "bom-ref": "os:ubuntu@26.04",
+      "type": "operating-system",
+      "name": "ubuntu",
+      "version": "26.04",
+      "description": "Ubuntu 26.04.1 LTS",
+      "swid": {
+        "tagId": "ubuntu",
+        "name": "ubuntu",
+        "version": "26.04"
+      },
+      "externalReferences": [
+        {
+          "url": "https://bugs.launchpad.net/ubuntu/",
+          "type": "issue-tracker"
+        },
+        {
+          "url": "https://www.ubuntu.com/",
+          "type": "website"
+        },
+        {
+          "url": "https://help.ubuntu.com/",
+          "comment": "support",
+          "type": "other"
+        },
+        {
+          "url": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+          "comment": "privacyPolicy",
+          "type": "other"
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:distro:extendedSupport",
+          "value": "false"
+        },
+        {
+          "name": "syft:distro:id",
+          "value": "ubuntu"
+        },
+        {
+          "name": "syft:distro:idLike:0",
+          "value": "debian"
+        },
+        {
+          "name": "syft:distro:prettyName",
+          "value": "Ubuntu 26.04.1 LTS"
+        },
+        {
+          "name": "syft:distro:versionCodename",
+          "value": "resolute"
+        },
+        {
+          "name": "syft:distro:versionID",
+          "value": "26.04"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04&package-id=d0b555d78d9d2bf0"
+    },
+    {
+      "ref": "pkg:maven/com.hivemq.platform.operator.HiveMQPlatformOperatorMain/hivemq-platform-operator?package-id=65ea74da0d4788b6",
+      "dependsOn": [
+        "pkg:maven/com.google.errorprone/error_prone_annotations@2.50.0?package-id=32c9d5f094126b51",
+        "pkg:maven/org.apache.commons/commons-lang3@3.21.0?package-id=a4af6bf9bf39a8a2"
+      ]
+    },
+    {
+      "ref": "pkg:maven/hivemq-platform-operator-init-app/hivemq-platform-operator-init-app@2.4.0?package-id=2ed0b63e7e2518f4",
+      "dependsOn": [
+        "pkg:maven/com.kstruct/gethostname4j@1.0.0?package-id=7f9b367dd921d74a"
+      ]
+    }
+  ]
+}
