@@ -24,7 +24,10 @@ NAME = re.compile(r"[a-z0-9]+(?:(?:\.|_|__|-+)[a-z0-9]+)*(?:/[a-z0-9]+(?:(?:\.|_
 _LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?"
 HOST = re.compile(rf"(?:{_LABEL}(?:\.{_LABEL})*|\[(?P<ipv6>[0-9A-Fa-f:.]+)])(?::[0-9]{{1,5}})?")
 CYCLONEDX_PREDICATE = "https://cyclonedx.org/bom"
-LOCAL = re.compile(r".*\.local(?:host)?(?::\d{1,5})?")
+DSSE = "application/vnd.dsse.envelope.v1+json"
+# go-containerregistry 0.22.1's names for this machine, which take plain http
+LOCALHOST = re.compile(r".*\.localhost(?::[0-9]{1,5})?")
+LOOPBACK = re.compile(r"127\.0\.0\.1(?::[0-9]{1,5})?|::1|\[::1](?::[0-9]{1,5})?")
 
 
 def registry_and_path(repository: str) -> tuple[str | None, str]:
@@ -102,12 +105,11 @@ def registry_urls(repository: str, digest: str) -> tuple[str, str]:
 
 
 def may_use_plain_http(repository: str) -> bool:
-    """Whether go-containerregistry 0.20.7, which cosign 2.6.6 vendors, falls back to plain http for the repository's
-    registry when https gets no answer: a local or private address. Later versions of the library narrowed the rule,
-    crane 0.22.1's among them, which reads the referrer manifests and blobs; for a registry.local registry that only
-    answers plain http the listing works and crane does not. A cosign or crane upgrade calls for a new look at it."""
+    """Whether go-containerregistry 0.22.1, which both cosign 3.1.6 and crane 0.22.1 vendor, falls back to plain http
+    for the repository's registry when https gets no answer: this machine or a private address. A cosign or crane
+    upgrade that brings another version of the library calls for a new look at it."""
     host = registry_host(repository)
-    if host.startswith("localhost:") or LOCAL.fullmatch(host) or "127.0.0.1" in host or "::1" in host:
+    if host.startswith("localhost:") or LOCALHOST.fullmatch(host) or LOOPBACK.fullmatch(host):
         return True
     try:
         address = ipaddress.ip_address(host.split(":", 1)[0])
@@ -119,6 +121,23 @@ def may_use_plain_http(repository: str) -> bool:
 def referrer_digests(index: dict) -> list[str]:
     """The manifest digests a referrers index lists; a registry's fallback tag gives them without artifact types."""
     return [m["digest"] for m in index.get("manifests", []) if DIGEST.fullmatch(m.get("digest", ""))]
+
+
+def tag_form_sboms(manifest: dict) -> int:
+    """How many SBOM attestations the older tag form (`sha256-<hex>.att`) of a digest holds, whatever key signed them.
+
+    cosign 2.0 and later annotate each layer there with its predicate type; a DSSE layer without that annotation, as
+    cosign 1 wrote it, counts too, since it cannot be told apart from an SBOM.
+    """
+    count = 0
+    for layer in manifest.get("layers") or []:
+        if not isinstance(layer, dict):
+            continue
+        annotations = layer.get("annotations")
+        predicate_type = annotations.get("predicateType") if isinstance(annotations, dict) else None
+        if predicate_type == CYCLONEDX_PREDICATE or (predicate_type is None and layer.get("mediaType") == DSSE):
+            count += 1
+    return count
 
 
 def bundle_layer(manifest: dict) -> str | None:
@@ -134,10 +153,9 @@ def bundle_layer(manifest: dict) -> str | None:
 def is_sbom_bundle(bundle: dict) -> bool:
     """Whether a Sigstore bundle holds an SBOM attestation, read from the statement inside its DSSE envelope.
 
-    cosign's annotation of the referrer is no guide: cosign 2.6.6 for an attestation made with a signing config, and
-    cosign 3 for every attestation, annotate the referrer with an image signature's predicate type. A bundle with
-    neither a DSSE envelope nor a message signature, which cosign skips, stops publish on purpose: it cannot be told
-    apart from an SBOM.
+    cosign's annotation of the referrer is no guide: cosign 3.0, and cosign 2.6 with a signing config, annotate the
+    referrer of an attestation with an image signature's predicate type. A bundle with neither a DSSE envelope nor a
+    message signature, which cosign skips, stops publish on purpose: it cannot be told apart from an SBOM.
     """
     # sigstore-go reads the bundle with protojson, which takes a field under its JSON name and its proto name
     envelope = bundle.get("dsseEnvelope", bundle.get("dsse_envelope"))

@@ -45,6 +45,28 @@ def carries(found: list[Predicate], content: bytes) -> bool:
     return any(predicate.raw == content for predicate in found)
 
 
+def with_content(found: list[Predicate], content: bytes) -> list[Predicate]:
+    """The attested SBOMs that hold the JSON of these bytes in any form; cosign 3.0.6 and later write a predicate with
+    protojson, which leaves `<`, `>`, `&`, U+2028 and U+2029 unescaped and, in some builds, adds a space after each
+    comma."""
+    try:
+        target = json.loads(content)
+    except (TypeError, ValueError) as error:
+        raise SbomError(f"An SBOM file cannot be read as JSON: {error}") from error
+    return [predicate for predicate in found if same_json(predicate.data, target)]
+
+
+def same_json(a: object, b: object) -> bool:
+    """Whether two parsed JSON values are the same; unlike Python's `==`, `true` is not `1`."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    if isinstance(a, dict):
+        return isinstance(b, dict) and a.keys() == b.keys() and all(same_json(a[key], b[key]) for key in a)
+    if isinstance(a, list):
+        return isinstance(b, list) and len(a) == len(b) and all(map(same_json, a, b))
+    return a == b
+
+
 def _raw_member(text: str, key: str) -> str | None:
     """The text of a top-level member of a JSON object, exactly as written, or None without one."""
     # the walk below trusts the structure, so the whole text must be valid JSON first

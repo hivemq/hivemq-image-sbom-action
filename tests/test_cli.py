@@ -36,10 +36,18 @@ def postprocess(out: Path, *extra: str, vendors: Path = ROOT / "vendors.json", s
     )
 
 
-def attestation_output(predicate: dict) -> bytes:
-    """One line of cosign verify-attestation output, with the statement written the way cosign writes it."""
-    statement = {"predicateType": "https://cyclonedx.org/bom", "predicate": predicate}
-    return (json.dumps({"payload": base64.b64encode(serialize(statement)).decode()}) + "\n").encode()
+def attestation_output(predicate: dict, form: str = "go") -> bytes:
+    """One line of cosign verify-attestation output, the statement in Go encoding/json's form as cosign up to 3.0.5
+    writes it ("go"), or as protojson, which cosign 3.0.6 and later use, writes it: the statement's fields in their
+    proto order, the predicate's keys sorted, nothing escaped beyond JSON's needs ("protojson"), and in some builds a
+    space after each comma ("protojson-spaced")."""
+    if form == "go":
+        payload = serialize({"predicateType": "https://cyclonedx.org/bom", "predicate": predicate})
+    else:
+        separators = (", ", ":") if form == "protojson-spaced" else (",", ":")
+        text = json.dumps(predicate, sort_keys=True, ensure_ascii=False, separators=separators)
+        payload = f'{{"predicateType":"https://cyclonedx.org/bom"{separators[0]}"predicate":{text}}}'.encode()
+    return (json.dumps({"payload": base64.b64encode(payload).decode()}) + "\n").encode()
 
 
 class PostprocessTest(unittest.TestCase):
@@ -51,7 +59,7 @@ class PostprocessTest(unittest.TestCase):
     def tearDown(self):
         self.directory.cleanup()
 
-    def test_writes_the_processed_sbom_in_the_form_cosign_writes(self):
+    def test_writes_the_processed_sbom_in_go_encoding_json_form(self):
         result = postprocess(self.out, *LICENSE)
         self.assertEqual(0, result.returncode, result.stderr.decode())
         bom = json.loads(self.out.read_text())
@@ -277,12 +285,56 @@ class PredicateTest(unittest.TestCase):
         self.assertIn("2 SBOM attestations, the oldest one is used", result.stderr.decode())
         self.assertEqual(self.sbom.read_bytes(), self.target.read_bytes())
 
+    def test_match_content_and_adopt_take_another_form(self):
+        for form in ("protojson", "protojson-spaced"):
+            with self.subTest(form=form):
+                self.assertEqual(0, postprocess(self.sbom, *LICENSE).returncode)
+                other = attestation_output(json.loads(self.sbom.read_text()), form)
+                self.assertEqual(3, run("predicate", "--match", str(self.sbom), stdin=other).returncode)
+                self.assertEqual(0, run("predicate", "--match-content", str(self.sbom), stdin=other).returncode)
+                result = run("predicate", "--adopt", str(self.sbom), stdin=other)
+                self.assertEqual(0, result.returncode, result.stderr.decode())
+                self.assertEqual(0, run("predicate", "--match", str(self.sbom), stdin=other).returncode)
+
+    def test_adopt_picks_the_same_attestation_whatever_the_order(self):
+        data, original = json.loads(self.sbom.read_text()), self.sbom.read_bytes()
+        spaced, compact = attestation_output(data, "protojson-spaced"), attestation_output(data, "protojson")
+        adopted = []
+        for stdin in (spaced + compact, compact + spaced):
+            self.sbom.write_bytes(original)
+            self.assertEqual(0, run("predicate", "--adopt", str(self.sbom), stdin=stdin).returncode)
+            adopted.append(self.sbom.read_bytes())
+        self.assertEqual(adopted[0], adopted[1])
+        self.assertNotEqual(original, adopted[0])
+
+    def test_adopt_keeps_the_exact_bytes_among_several(self):
+        data, original = json.loads(self.sbom.read_text()), self.sbom.read_bytes()
+        stdin = attestation_output(data, "protojson-spaced") + self.output + attestation_output(data, "protojson")
+        self.assertEqual(0, run("predicate", "--adopt", str(self.sbom), stdin=stdin).returncode)
+        self.assertEqual(original, self.sbom.read_bytes())
+
+    def test_adopt_takes_only_the_attestation_of_the_same_content(self):
+        data = json.loads(self.sbom.read_text())
+        other = json.loads(json.dumps(data))
+        other["metadata"]["component"]["version"] = "other"
+        stdin = attestation_output(other, "protojson") + attestation_output(data, "protojson-spaced")
+        self.assertEqual(0, run("predicate", "--adopt", str(self.sbom), stdin=stdin).returncode)
+        self.assertEqual("4.58.0", json.loads(self.sbom.read_text())["metadata"]["component"]["version"])
+
+    def test_adopt_without_an_attestation_of_the_same_content(self):
+        other = json.loads(self.sbom.read_text())
+        other["metadata"]["component"]["version"] = "other"
+        before = self.sbom.read_bytes()
+        self.assertEqual(3, run("predicate", "--adopt", str(self.sbom), stdin=attestation_output(other)).returncode)
+        self.assertEqual(before, self.sbom.read_bytes())
+
     def test_write_prefers_the_attestation_the_index_carries(self):
         older = json.loads(self.sbom.read_text())
         newer = json.loads(json.dumps(older))
         newer["metadata"]["timestamp"] = "2999-01-01T00:00:00Z"
         index = Path(self.directory.name) / "index.jsonl"
-        index.write_bytes(attestation_output(newer))
+        # the index's copy in another form, as another cosign version may have written it
+        index.write_bytes(attestation_output(newer, "protojson-spaced"))
         result = self.write(attestation_output(newer) + attestation_output(older), "--index", str(index))
         self.assertEqual(0, result.returncode, result.stderr.decode())
         self.assertIn("the oldest one the index carries is used", result.stderr.decode())

@@ -27,5 +27,8 @@ refs=$(py referrer-digests <"${WORK_ROOT}/listing.json")
 for digest in "$INDEX_DIGEST" "${PLATFORMS[@]% *}"; do
   count=$(sbom_bundles "$digest")
   [[ "$count" =~ ^[0-9]+$ ]] || fail "counted '${count}' SBOM attestations on ${REPOSITORY}@${digest}"
-  log "${REPOSITORY}@${digest} carries ${count} SBOM attestations"
+  # Docker Hub's answer for a digest without the older tag form, which the guard of publish reads too
+  tagged=$(tag_form_sboms "$digest")
+  [[ "$tagged" == 0 ]] || fail "${REPOSITORY}@${digest} carries ${tagged} SBOM attestations in the older tag form"
+  log "${REPOSITORY}@${digest} carries ${count} SBOM attestations, none in the older tag form"
 done

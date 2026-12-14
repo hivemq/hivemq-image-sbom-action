@@ -64,7 +64,7 @@ tool_on_path() {
   local path output
   path=$(command -v "$1") || fail "$1 is not on PATH"
   output=$("$path" version 2>&1 || "$path" --version 2>&1 || true)
-  # the version as a whole, with or without a leading v, as in cosign's "GitVersion:    v2.6.6"
+  # the version as a whole, with or without a leading v, as in cosign's "GitVersion:    v3.1.6"
   if ! grep -qE -- "(^|[^0-9.])v?${2//./\\.}([^0-9.]|$)" <<<"$output"; then
     echo "image-sbom: warning: $1 on PATH is not version $2, the one tools.env pins" >&2
   fi

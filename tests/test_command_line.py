@@ -23,7 +23,8 @@ def image_sbom(*args: str, path_prefix: str | None = None, env: dict[str, str] |
                ) -> subprocess.CompletedProcess:
     """Runs the script with a tool directory it cannot create, so a run past the checks stops before any download;
     `path_prefix` goes first on PATH and `env` adds to the environment."""
-    env = {k: v for k, v in os.environ.items() if k != "IMAGE_SBOM_USE_PATH"} | (env or {})
+    # a caller's COSIGN_REPOSITORY would send cosign elsewhere and stop the script
+    env = {k: v for k, v in os.environ.items() if k not in ("IMAGE_SBOM_USE_PATH", "COSIGN_REPOSITORY")} | (env or {})
     if path_prefix is not None:
         env["PATH"] = f"{path_prefix}{os.pathsep}{env['PATH']}"
     return subprocess.run(
@@ -268,6 +269,32 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(1, secure.requests)
         self.assertEqual(0, plain.requests)
 
+    def test_cosign_repository_is_refused_where_cosign_runs(self):
+        result = image_sbom("verify", *IMAGE, "--out", "x", "--public-key", "p", env={"COSIGN_REPOSITORY": "y"})
+        self.assertEqual(1, result.returncode, result.stderr.decode())
+        self.assertIn(b"COSIGN_REPOSITORY is set", result.stderr)
+        self.assertNotRegex(result.stderr.decode(), "cannot create|pinned tools")
+        # a command line it cannot run stays a usage error
+        result = image_sbom("verify", "--image", "x", "--out", "x", "--public-key", "p", env={"COSIGN_REPOSITORY": "y"})
+        self.assertEqual(2, result.returncode, result.stderr.decode())
+        # publish stops after clearing this release's earlier files from <out>
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "hivemq4-4.49.0-linux-amd64.cdx.json").write_text("{}")
+            result = image_sbom(
+                "publish", *IMAGE, "--version", "1", "--out", directory, *LICENSE, "--key", "k", "--public-key", "p",
+                env={"COSIGN_REPOSITORY": "y"},
+            )
+            self.assertEqual(1, result.returncode, result.stderr.decode())
+            self.assertIn(b"COSIGN_REPOSITORY is set", result.stderr)
+            self.assertEqual([], list(Path(directory).iterdir()))
+        # generate runs no cosign
+        with tempfile.TemporaryDirectory() as directory:
+            result = image_sbom(
+                "generate", *IMAGE, "--version", "1", "--out", directory, *LICENSE, env={"COSIGN_REPOSITORY": "y"}
+            )
+        self.assertEqual(1, result.returncode, result.stderr.decode())
+        self.assertRegex(result.stderr.decode(), "cannot create /dev/null/none|pinned tools exist for Linux only")
+
     def test_a_value_that_is_not_utf_8(self):
         result = subprocess.run(
             ["bash", str(ROOT / "bin" / "image-sbom"), "generate", *IMAGE, "--version", b"1\xff", "--out", "x",
@@ -290,26 +317,27 @@ class CommandLineTest(unittest.TestCase):
 class VerifyWithRetriesTest(unittest.TestCase):
     """verify_with_retries of bin/image-sbom, with a verify that fails a given number of times and no waiting."""
 
-    @staticmethod
-    def run_retries(failures: int) -> tuple[subprocess.CompletedProcess, int]:
+    def run_retries(self, failures: int) -> tuple[subprocess.CompletedProcess, int]:
         """The run and how often verify was tried."""
         script = """
 source "$1"
 STUB_DIR=$2 STUB_FAILURES=$3
 sleep() { :; }
 verify() {
-  echo attempt >>"${STUB_DIR}/attempts"
+  echo "$*" >>"${STUB_DIR}/attempts"
   (($(wc -l <"${STUB_DIR}/attempts") > STUB_FAILURES)) || fail "stub verify failed"
 }
-verify_with_retries "$STUB_DIR"
+verify_with_retries "$STUB_DIR" adopt
 """
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run(
                 ["bash", "-c", script, "bash", str(ROOT / "bin" / "image-sbom"), directory, str(failures)],
                 capture_output=True, timeout=30,
             )
-            attempts = len((Path(directory) / "attempts").read_text().splitlines())
-        return result, attempts
+            calls = (Path(directory) / "attempts").read_text().splitlines()
+        # every attempt gets verify's arguments, adopt included
+        self.assertEqual([f"{directory} adopt"] * len(calls), calls)
+        return result, len(calls)
 
     def test_passes_when_a_later_attempt_verifies(self):
         result, attempts = self.run_retries(2)

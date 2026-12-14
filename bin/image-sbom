@@ -5,10 +5,17 @@ shopt -s inherit_errexit
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly ROOT
-# what cosign 2.6.6, checking the bundle form, says about a digest without a verified SBOM attestation: no bundle
-# at all, bundles of which none verified, and only bundles of other predicate types
+# what cosign says about a digest without a verified SBOM attestation: "no matching attestations" for attestations
+# of which none verified, in bundles or, for a digest without any bundle, in the older tag form that cosign 3 falls
+# back to; "none of the attestations matched" for attestations of other predicate types only, a cosign 3 image
+# signature among them; "no valid bundles exist in registry" from cosign 2, or for a bundle that disappeared between
+# cosign's two lookups
 readonly ABSENT='no valid bundles exist in registry|no matching attestations|none of the attestations matched'
 readonly INDEX_TYPE=application/vnd.oci.image.index.v1+json
+# the manifest types a tag-form attestation can have
+MANIFEST_TYPES='application/vnd.oci.image.manifest.v1+json'
+MANIFEST_TYPES+=', application/vnd.docker.distribution.manifest.v2+json'
+readonly MANIFEST_TYPES
 
 usage() {
   cat <<'EOF'
@@ -32,10 +39,10 @@ Options:
 --base-image       scans a base image to check its runtime entry; no license options, no --no-java-runtime.
 
 Environment: REGISTRY_USERNAME and REGISTRY_PASSWORD log crane, syft and cosign in to the image's registry;
-COSIGN_PASSWORD unlocks the key; IMAGE_SBOM_TOOLS_DIR names the cache of the pinned tools (~/.cache/hivemq-image-sbom
-unless set); IMAGE_SBOM_USE_PATH=1 takes the tools from PATH instead of the pinned downloads (local development);
-IMAGE_SBOM_ATTEST_FLAGS and IMAGE_SBOM_VERIFY_FLAGS add cosign flags, split at spaces with no quoting, for tests
-against a local registry only.
+COSIGN_PASSWORD unlocks the key; COSIGN_REPOSITORY must not be set for publish and verify; IMAGE_SBOM_TOOLS_DIR names
+the cache of the pinned tools (~/.cache/hivemq-image-sbom unless set); IMAGE_SBOM_USE_PATH=1 takes the tools from PATH
+instead of the pinned downloads (local development); IMAGE_SBOM_ATTEST_FLAGS and IMAGE_SBOM_VERIFY_FLAGS add cosign
+flags, split at spaces with no quoting, for tests against a local registry only.
 EOF
 }
 
@@ -293,8 +300,10 @@ publish_files() {
 }
 
 # find_attestations <ref> <file> [<note>] writes the verified SBOM attestations of a digest into a file, one per line,
-# and returns 1 when the digest carries none; the note goes into the message of any other failure; the bundle format
-# is named, so that cosign reports a failed lookup instead of falling back to the tag form
+# and returns 1 when the digest carries none; the note goes into the message of any other failure. cosign 3 falls
+# back to the older tag form when it finds no bundle of any kind or its referrer lookup fails, so it can report no
+# attestation for a digest whose bundles it could not read; expect_bundles' own listing catches that. The bundle
+# format stays named, so that a cosign 2 on PATH writes and reads bundles too; cosign 3 calls the flag deprecated
 find_attestations() {
   local ref=$1 out=$2 note=${3:-}
   if "$COSIGN" verify-attestation --type cyclonedx --key "$PUBLIC_KEY" --new-bundle-format=true \
@@ -306,23 +315,26 @@ find_attestations() {
   fail "cosign could not check the attestations of ${ref}${note:+; ${note}}"
 }
 
-# returns 0 when the attestations in a file carry exactly the bytes of an SBOM file, 1 when not; fails on a problem
+# carries <file> <attestations> <ref> [content] returns 0 when the attestations of a ref carry an SBOM file byte for
+# byte, or with content as the same JSON in any form, 1 when not; fails on a problem
 carries() {
-  local answer=0
-  py predicate --match "$1" <"$2" || answer=$?
+  local answer=0 mode=--match
+  [[ "${4:-}" != content ]] || mode=--match-content
+  py predicate "$mode" "$1" <"$2" || answer=$?
   case $answer in
     0) return 0 ;;
     3) return 1 ;;
-    *) fail "cannot read the attestations in $2" ;;
+    *) fail "cannot compare $(basename "$1") with the attestations of $3" ;;
   esac
 }
 
-# fetches a registry API address with a pull token of this run into a file, its headers into a second one, and
-# prints the HTTP status; curl retries a timeout and HTTP 408, 429, 500, 502, 503 and 504
+# registry_get <url> <file> [<accept>] fetches a registry API address with a pull token of this run into a file, its
+# headers into a second one, and prints the HTTP status; it asks for an image index unless told otherwise; curl
+# retries a timeout and HTTP 408, 429, 500, 502, 503 and 504
 registry_get() {
-  local url=$1 out=$2
+  local url=$1 out=$2 accept=${3:-${INDEX_TYPE}}
   curl -q -sSg --connect-timeout 10 --max-time 60 --retry 3 -o "$out" -D "${out}.headers" -w '%{http_code}' \
-    -H "@${WORK_ROOT}/auth-header" -H "Accept: ${INDEX_TYPE}" "$url" || fail "cannot reach ${url}"
+    -H "@${WORK_ROOT}/auth-header" -H "Accept: ${accept}" "$url" || fail "cannot reach ${url}"
 }
 
 # last_header <headers file> <name>: prints a header of the last response in a headers file curl wrote, matching the
@@ -346,25 +358,34 @@ last_header() {
   printf '%s' "$value"
 }
 
+# registry_endpoints <digest> sets REFERRERS_API and REFERRERS_TAG_URL to the addresses of a digest's referrers API and
+# fallback tag, over https or plain http as go-containerregistry would reach them, and writes this run's pull token
+# into the header file registry_get sends
+registry_endpoints() {
+  local digest=$1 urls schemes ping
+  urls=$(py registry-urls --repository "$REPOSITORY" --digest "$digest")
+  { read -r REFERRERS_API; read -r REFERRERS_TAG_URL; read -r schemes; } <<<"$urls"
+  # go-containerregistry, which cosign uses, takes plain http only for a local or private registry that https leaves
+  # without an answer it accepts (200 or 401 on /v2/)
+  if [[ "$schemes" == plain-http ]]; then
+    ping=$(curl -q -sg -o /dev/null --connect-timeout 10 --max-time 30 -w '%{http_code}' \
+      "${REFERRERS_API%%/v2/*}/v2/" || true)
+    if [[ "$ping" != 200 && "$ping" != 401 ]]; then
+      REFERRERS_API="http://${REFERRERS_API#https://}" REFERRERS_TAG_URL="http://${REFERRERS_TAG_URL#https://}"
+    fi
+  fi
+  # the header goes to curl as a file, so that the token stays off the command line
+  (umask 077 && "$CRANE" auth token -H "$REPOSITORY" >"${WORK_ROOT}/auth-header" 2>"${WORK_ROOT}/token.log") ||
+    : >"${WORK_ROOT}/auth-header"
+}
+
 # referrer_listing <digest> <file> writes the referrers index the registry lists for a digest into a file, and sets
 # REFERRERS_VIA to api, fallback-tag or none, the way it got it, which tests/referrers.sh checks
 # shellcheck disable=SC2034
 referrer_listing() {
-  local digest=$1 listing=$2 urls api fallback schemes ping status type link token_log="${WORK_ROOT}/token.log"
-  urls=$(py registry-urls --repository "$REPOSITORY" --digest "$digest")
-  { read -r api; read -r fallback; read -r schemes; } <<<"$urls"
-  # go-containerregistry, which cosign uses, takes plain http only for a local or private registry that https leaves
-  # without an answer it accepts (200 or 401 on /v2/)
-  if [[ "$schemes" == plain-http ]]; then
-    ping=$(curl -q -sg -o /dev/null --connect-timeout 10 --max-time 30 -w '%{http_code}' "${api%%/v2/*}/v2/" || true)
-    if [[ "$ping" != 200 && "$ping" != 401 ]]; then
-      api="http://${api#https://}" fallback="http://${fallback#https://}"
-    fi
-  fi
-  # the header goes to curl as a file, so that the token stays off the command line
-  (umask 077 && "$CRANE" auth token -H "$REPOSITORY" >"${WORK_ROOT}/auth-header" 2>"$token_log") ||
-    : >"${WORK_ROOT}/auth-header"
-  status=$(registry_get "$api" "$listing")
+  local digest=$1 listing=$2 status type link token_log="${WORK_ROOT}/token.log"
+  registry_endpoints "$digest"
+  status=$(registry_get "$REFERRERS_API" "$listing")
   type=$(last_header "${listing}.headers" content-type)
   # go-containerregistry, which cosign uses, takes these answers as a registry without the referrers API
   if [[ "$status" == 200 && "$type" != "$INDEX_TYPE" ]]; then
@@ -374,7 +395,7 @@ referrer_listing() {
     200) REFERRERS_VIA=api ;;
     400 | 404 | 406)
       # the fallback tag of the OCI distribution specification; no such tag means no referrers
-      status=$(registry_get "$fallback" "$listing")
+      status=$(registry_get "$REFERRERS_TAG_URL" "$listing")
       case $status in
         200) REFERRERS_VIA='fallback-tag' ;;
         404) REFERRERS_VIA=none; echo '{}' >"$listing" ;;
@@ -412,15 +433,36 @@ sbom_bundles() {
   echo "$count"
 }
 
+# tag_form_sboms <digest> prints how many SBOM attestations the older tag form (sha256-<hex>.att, next to the referrers'
+# fallback tag) of a digest holds, whatever key signed them; like cosign, it takes any 404 for none
+tag_form_sboms() {
+  local digest=$1 status manifest="${WORK_ROOT}/tag-form.json" token_log="${WORK_ROOT}/token.log"
+  registry_endpoints "$digest"
+  status=$(registry_get "${REFERRERS_TAG_URL}.att" "$manifest" "$MANIFEST_TYPES")
+  case $status in
+    200) py tag-form-sboms <"$manifest" ;;
+    404) echo 0 ;;
+    *) cat "$token_log" >&2; fail "reading the tag-form attestations of ${digest} answered HTTP ${status}" ;;
+  esac
+}
+
 # expect_bundles <digest> <verified> <cosign's output> fails before attesting a digest that already carries an SBOM
 # bundle which did not verify, and shows what cosign said about the bundles it rejected
 expect_bundles() {
-  local digest=$1 verified=$2 reasons=$3 listed
+  local digest=$1 verified=$2 reasons=$3 listed tagged
+  local image="${REPOSITORY}@${digest}" tag="${REPOSITORY}:sha256-${digest#sha256:}.att"
+  # the older tag form is no referrer this step attests or reuses, and attesting next to it would leave two SBOMs;
+  # cosign itself only looks there when a digest carries no bundle at all, not even an image signature
+  tagged=$(tag_form_sboms "$digest")
+  ((tagged == 0)) ||
+    fail "${tag} holds ${tagged} SBOM attestations in the older tag form; remove them; nothing was attested"
   listed=$(sbom_bundles "$digest")
   if ((listed > verified)); then
     cat "$reasons" >&2
-    fail "${REPOSITORY}@${digest} carries ${listed} SBOM attestations, ${verified} of them verified; nothing attested"
+    fail "${image} carries ${listed} SBOM attestations, ${verified} of them verified; nothing was attested"
   fi
+  ((listed == verified)) ||
+    fail "cosign verified ${verified} SBOM attestations on ${image}, the registry lists ${listed}; nothing was attested"
 }
 
 attest() {
@@ -465,7 +507,7 @@ generate() {
 publish() {
   check_key_pair
   local entry digest arch name verified found="${WORK_ROOT}/found.jsonl" index="${WORK_ROOT}/index.jsonl"
-  local attest_on_platform=() on_index=()
+  local attest_on_platform=() on_index=() lacking
   if find_attestations "${REPOSITORY}@${INDEX_DIGEST}" "$index" "nothing was attested"; then
     verified=$(py predicate --count <"$index")
     expect_bundles "$INDEX_DIGEST" "$verified" "${index}.err"
@@ -477,11 +519,12 @@ publish() {
     digest=${entry% *} arch=${entry#* }
     name=$(name_of "$arch")
     if find_attestations "${REPOSITORY}@${digest}" "$found" "nothing was attested"; then
+      # the guard first, so that an attestation in the older tag form is named as such, not by what it holds
+      verified=$(py predicate --count <"$found")
+      expect_bundles "$digest" "$verified" "${found}.err"
       py predicate --write "${WORK_ROOT}/${name}" --vendors "${ROOT}/vendors.json" "--version=${VERSION}" \
         --digest "$digest" --arch "$arch" --index "$index" ${LICENSE_ARGS[@]+"${LICENSE_ARGS[@]}"} \
         ${NO_JAVA_RUNTIME:+--no-java-runtime} <"$found"
-      verified=$(py predicate --count <"$found")
-      expect_bundles "$digest" "$verified" "${found}.err"
       log "${REPOSITORY}@${digest} already carries an SBOM attestation; it becomes ${name}"
     else
       expect_bundles "$digest" 0 "${found}.err"
@@ -490,13 +533,10 @@ publish() {
       attest_on_platform+=("$entry")
     fi
   done
-  seal_files
-  for entry in "${PLATFORMS[@]}"; do
-    name=$(name_of "${entry#* }")
-    if [[ ! -s "$index" ]] || ! carries "${WORK_ROOT}/${name}" "$index"; then
-      on_index+=("$name")
-    fi
-  done
+  lacking=$(lacking_on_index "$index")
+  while IFS= read -r name; do
+    [[ -z "$name" ]] || on_index+=("$name")
+  done <<<"$lacking"
   for entry in ${attest_on_platform[@]+"${attest_on_platform[@]}"}; do
     name=$(name_of "${entry#* }")
     attest "${WORK_ROOT}/${name}" "${REPOSITORY}@${entry% *}"
@@ -504,23 +544,36 @@ publish() {
   for name in ${on_index[@]+"${on_index[@]}"}; do
     attest "${WORK_ROOT}/${name}" "${REPOSITORY}@${INDEX_DIGEST}"
   done
-  # the files reach <out> only once their attestations verify, so a pipeline never uploads unattested SBOMs
+  # the files take the attested bytes and reach <out> only once their attestations verify, so a pipeline never
+  # uploads unattested SBOMs
   if ((${#attest_on_platform[@]} + ${#on_index[@]} > 0)); then
-    verify_with_retries "$WORK_ROOT"
+    verify_with_retries "$WORK_ROOT" adopt
   else
-    verify "$WORK_ROOT"
+    verify "$WORK_ROOT" adopt
   fi
   publish_files
 }
 
-# verify_with_retries <folder> runs verify up to three times: a registry may list a new referrer only a moment after
-# the push, and a rerun that saw no attestation yet would attest again; verify runs in the background so that errexit
-# still applies inside it
+# lacking_on_index <index attestations> prints the names of this run's SBOM files that the index does not carry yet;
+# cosign writes the predicate in a form of its own, so the content decides
+lacking_on_index() {
+  local index=$1 entry name
+  for entry in "${PLATFORMS[@]}"; do
+    name=$(name_of "${entry#* }")
+    if [[ ! -s "$index" ]] || ! carries "${WORK_ROOT}/${name}" "$index" "$INDEX_DIGEST" content; then
+      echo "$name"
+    fi
+  done
+}
+
+# verify_with_retries <folder> [adopt] runs verify up to three times: a registry may list a new referrer only a moment
+# after the push, and a rerun that saw no attestation yet would attest again; verify runs in the background so that
+# errexit still applies inside it
 verify_with_retries() {
   local attempt status
   for attempt in 1 2 3; do
     status=0
-    verify "$1" &
+    verify "$@" &
     wait $! || status=$?
     ((status != 0)) || return 0
     ((attempt < 3)) || fail "the attestations of this run did not verify in three attempts"
@@ -529,9 +582,12 @@ verify_with_retries() {
   done
 }
 
-# verify [<folder>] checks the SBOM files of a folder, <out> unless named, against the verified attestations
+# verify [<folder> [adopt]] checks the SBOM files of a folder, <out> unless named, against the verified attestations:
+# each file is its platform attestation's SBOM byte for byte, and the index carries the same JSON, which cosign may
+# have written in another form; with adopt, a file first takes the attested bytes of its platform's SBOM, as cosign
+# 3.0.6 and later write a predicate in a form of their own, and gets its .sha256
 verify() {
-  local dir=${1:-${OUT}} entry digest name count
+  local dir=${1:-${OUT}} adopt=${2:-} entry digest name count answer
   local index="${WORK_ROOT}/verify-index.jsonl" platform="${WORK_ROOT}/verify-platform.jsonl"
   if ! find_attestations "${REPOSITORY}@${INDEX_DIGEST}" "$index"; then
     cat "${index}.err" >&2
@@ -542,17 +598,27 @@ verify() {
   for entry in "${PLATFORMS[@]}"; do
     digest=${entry% *}
     name=$(name_of "${entry#* }")
-    [[ -f "${dir}/${name}" && -f "${dir}/${name}.sha256" ]] || fail "${dir}/${name} or its .sha256 is missing"
-    [[ "$(cat "${dir}/${name}.sha256")" == "$(py sha256 "${dir}/${name}")" ]] ||
-      fail "${dir}/${name}.sha256 does not match ${dir}/${name}"
     if ! find_attestations "${REPOSITORY}@${digest}" "$platform"; then
       cat "${platform}.err" >&2
       fail "${REPOSITORY}@${digest} carries no verified SBOM attestation"
     fi
+    [[ -f "${dir}/${name}" ]] || fail "${dir}/${name} is missing"
+    if [[ -n "$adopt" ]]; then
+      answer=0
+      py predicate --adopt "${dir}/${name}" <"$platform" || answer=$?
+      case $answer in
+        0) py sha256 "${dir}/${name}" >"${dir}/${name}.sha256" ;;
+        3) fail "the attestation on ${digest} does not carry ${name}" ;;
+        *) fail "cannot compare ${name} with the attestations of ${digest}" ;;
+      esac
+    fi
+    [[ -f "${dir}/${name}.sha256" ]] || fail "${dir}/${name}.sha256 is missing"
+    [[ "$(cat "${dir}/${name}.sha256")" == "$(py sha256 "${dir}/${name}")" ]] ||
+      fail "${dir}/${name}.sha256 does not match ${dir}/${name}"
     count=$(py predicate --count <"$platform")
     ((count == 1)) || log "warning: ${REPOSITORY}@${digest} carries ${count} SBOM attestations"
-    carries "${dir}/${name}" "$platform" || fail "the attestation on ${digest} does not carry ${name}"
-    carries "${dir}/${name}" "$index" || fail "the index does not carry ${name}"
+    carries "${dir}/${name}" "$platform" "$digest" || fail "the attestation on ${digest} does not carry ${name}"
+    carries "${dir}/${name}" "$index" "$INDEX_DIGEST" content || fail "the index does not carry ${name}"
   done
   log "verified the SBOM attestations of ${REPOSITORY}:${TAG} (${INDEX_DIGEST})"
 }
@@ -583,7 +649,11 @@ main() {
   [[ "$OUT" != -* ]] || OUT="./${OUT}"
   read_image "$IMAGE"
   [[ -z "$LICENSE" ]] || check_license
+  # cosign would read and write the attestations in that repository, while the guards read the image's own
   [[ "$COMMAND" == verify ]] || prepare_out
+  # after prepare_out, so that a publish stopped here leaves no earlier file of this release in <out>
+  [[ "$COMMAND" == generate || -z "${COSIGN_REPOSITORY:-}" ]] ||
+    fail "COSIGN_REPOSITORY is set; this step attests in the image's own repository"
   read -r -a ATTEST_FLAGS <<<"${IMAGE_SBOM_ATTEST_FLAGS:-}"
   read -r -a VERIFY_FLAGS <<<"${IMAGE_SBOM_VERIFY_FLAGS:-}"
   if [[ -n "${IMAGE_SBOM_ATTEST_FLAGS:-}${IMAGE_SBOM_VERIFY_FLAGS:-}" ]]; then

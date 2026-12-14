@@ -63,6 +63,7 @@ class GenerateTest(unittest.TestCase):
             STUB_FIXTURES=str(FIXTURES), STUB_INDEX_DIGEST="sha256:" + "c" * 64, STUB_INDEX=json.dumps(INDEX),
         )
         self.env.pop("REGISTRY_USERNAME", None)
+        self.env.pop("COSIGN_REPOSITORY", None)
 
     def tearDown(self):
         self.directory.cleanup()

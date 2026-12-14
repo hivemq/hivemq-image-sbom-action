@@ -7,8 +7,10 @@ import unittest
 from image_sbom.bom import SbomError
 from image_sbom.registry import (
     bundle_layer, file_name, is_sbom_bundle, may_use_plain_http, platforms, qualified_repository, referrer_digests,
-    registry_and_path, registry_host, registry_urls, split_image,
+    registry_and_path, registry_host, registry_urls, split_image, tag_form_sboms,
 )
+
+CYCLONEDX = "https://cyclonedx.org/bom"
 
 AMD64 = "sha256:" + "a" * 64
 ARM64 = "sha256:" + "b" * 64
@@ -154,13 +156,16 @@ class ReferrersTest(unittest.TestCase):
         for host in ("127.0.0.1:5000", "public.ecr.aws"):
             self.assertTrue(registry_urls(f"{host}/x", AMD64)[0].startswith("https://"), host)
 
-    def test_plain_http_where_go_containerregistry_0_20_7_falls_back_to_it(self):
+    def test_plain_http_where_go_containerregistry_0_22_1_falls_back_to_it(self):
         for host in (
-            "127.0.0.1:5000", "localhost:5000", "foo.localhost:5000", "registry.local", "[::1]:5000", "10.0.0.5:5000",
-            "172.16.0.1", "172.31.255.255:5000", "192.168.1.2",
+            "127.0.0.1:5000", "localhost:5000", "foo.localhost:5000", "[::1]:5000", "10.0.0.5:5000", "172.16.0.1",
+            "172.31.255.255:5000", "192.168.1.2",
         ):
             self.assertTrue(may_use_plain_http(f"{host}/x"), host)
-        for host in ("public.ecr.aws", "8.8.8.8:5000", "172.15.255.255", "172.32.0.1", "docker.io"):
+        for host in (
+            "public.ecr.aws", "8.8.8.8:5000", "172.15.255.255", "172.32.0.1", "docker.io", "registry.local",
+            "registry.local:5000", "x127.0.0.1:5000", "127.0.0.10:5000",
+        ):
             self.assertFalse(may_use_plain_http(f"{host}/x"), host)
         self.assertFalse(may_use_plain_http("hivemq/hivemq4"))
 
@@ -185,6 +190,29 @@ def bundle(predicate_type: str) -> dict:
     """A Sigstore bundle whose DSSE envelope holds a statement of this predicate type."""
     statement = {"_type": "https://in-toto.io/Statement/v1", "predicateType": predicate_type, "predicate": {}}
     return {"dsseEnvelope": {"payload": base64.b64encode(json.dumps(statement).encode()).decode()}}
+
+
+class TagFormSbomsTest(unittest.TestCase):
+
+    def test_counts_the_layers_annotated_as_sbom(self):
+        layers = [
+            {"mediaType": "application/vnd.dsse.envelope.v1+json", "annotations": {"predicateType": CYCLONEDX}},
+            {"mediaType": "application/vnd.dsse.envelope.v1+json", "annotations": {"predicateType": "https://x/y"}},
+            {"mediaType": "application/vnd.dsse.envelope.v1+json", "annotations": {"predicateType": CYCLONEDX}},
+        ]
+        self.assertEqual(2, tag_form_sboms({"layers": layers}))
+
+    def test_counts_a_dsse_layer_without_annotation(self):
+        # cosign 1 wrote no predicate type, so such a layer could be an SBOM
+        for annotations in (None, {}, "x"):
+            with self.subTest(annotations=annotations):
+                layer = {"mediaType": "application/vnd.dsse.envelope.v1+json", "annotations": annotations}
+                self.assertEqual(1, tag_form_sboms({"layers": [layer]}))
+
+    def test_none_without_layers_or_with_other_layers(self):
+        for manifest in ({}, {"layers": None}, {"layers": ["x", {"mediaType": "application/octet-stream"}]}):
+            with self.subTest(manifest=manifest):
+                self.assertEqual(0, tag_form_sboms(manifest))
 
 
 class IsSbomBundleTest(unittest.TestCase):

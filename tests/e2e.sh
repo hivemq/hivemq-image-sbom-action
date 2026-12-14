@@ -91,6 +91,8 @@ amd64_digest=$(awk '$2 == "amd64" {print $1}' <<<"$platforms")
 arm64_digest=$(awk '$2 == "arm64" {print $1}' <<<"$platforms")
 
 export COSIGN_PASSWORD=e2e
+# a caller's COSIGN_REPOSITORY would send the throwaway attestations of this test to that repository
+unset COSIGN_REPOSITORY
 # Go sends no request for 127.0.0.1 through a proxy, curl does unless told
 export no_proxy="127.0.0.1,localhost${no_proxy:+,${no_proxy}}" NO_PROXY="127.0.0.1,localhost${NO_PROXY:+,${NO_PROXY}}"
 (cd "$WORK" && quietly "$COSIGN" generate-key-pair --output-key-prefix e2e)
@@ -126,6 +128,14 @@ image_sbom() {
 publish() {
   image_sbom publish --image "${3:-${target}}:2.4.0" --version 2.4.0 --out "$1" "${license[@]}" \
     --key "${WORK}/${2:-e2e}.key" --public-key "${WORK}/e2e.pub"
+}
+
+# attest_tag_form <file> <image> writes an SBOM attestation in the older tag form, which cosign takes only without a
+# signing config, and with no transparency log upload
+attest_tag_form() {
+  quietly "$COSIGN" attest --yes --type cyclonedx --predicate "$1" --key "${WORK}/e2e.key" --new-bundle-format=false \
+    --use-signing-config=false --tlog-upload=false --rekor-url=http://127.0.0.1:9 --allow-insecure-registry \
+    --allow-http-registry "$2"
 }
 
 # attest_with <key> <file> <image>, as a run of this tool or of another pipeline would
@@ -199,7 +209,13 @@ expect_counts "index=1 amd64=1 arm64=0" "the earlier run"
 log "publish completes what is missing"
 publish "${WORK}/first" || fail "the first publish"
 expect_counts "index=2 amd64=1 arm64=1" "after the first publish"
-cmp -s "${WORK}/earlier/${AMD64_FILE}" "${WORK}/first/${AMD64_FILE}" ||
+# the same SBOM as the earlier run's file, in the form cosign gave it when it attested it
+python3 - "${WORK}/earlier/${AMD64_FILE}" "${WORK}/first/${AMD64_FILE}" <<'EOF' ||
+import json, sys
+# sorted dumps tell true from 1, which == does not
+forms = {json.dumps(json.load(open(name)), sort_keys=True) for name in sys.argv[1:]}
+sys.exit(len(forms) - 1)
+EOF
   fail "the amd64 file is not the SBOM the earlier run attested"
 python3 - "${WORK}/first" <<'EOF' || fail "the content of the first publish"
 import json, pathlib, sys
@@ -246,6 +262,22 @@ if image_sbom verify --image "${target}:2.4.0" --out "${WORK}/second" --public-k
 fi
 grep -q "does not carry" "${WORK}/tampered.log" ||
   fail "verify failed for another reason: $(cat "${WORK}/tampered.log")"
+
+log "verify refuses a file with the same SBOM in another form than the attested bytes"
+mkdir "${WORK}/reformed"
+cp "${WORK}/first/"* "${WORK}/reformed/"
+python3 - "${WORK}/reformed/${AMD64_FILE}" <<'EOF'
+import json, sys
+bom = json.load(open(sys.argv[1]))
+json.dump(bom, open(sys.argv[1], "w"), indent=1)
+EOF
+py sha256 "${WORK}/reformed/${AMD64_FILE}" >"${WORK}/reformed/${AMD64_FILE}.sha256"
+if image_sbom verify --image "${target}:2.4.0" --out "${WORK}/reformed" --public-key "${WORK}/e2e.pub" \
+  2>"${WORK}/reformed.log"; then
+  fail "verify accepted a file that is not the attested bytes"
+fi
+grep -q "does not carry" "${WORK}/reformed.log" ||
+  fail "verify failed for another reason: $(cat "${WORK}/reformed.log")"
 
 log "files of another run in <out> stop generate"
 mkdir "${WORK}/stale"
@@ -322,4 +354,30 @@ grep -q "no-such-flag" "${WORK}/reused.log" || fail "publish failed for another 
   fail "publish did not reuse both platform SBOMs: $(cat "${WORK}/reused.log")"
 [[ -z "$(ls -A "${WORK}/reused")" ]] || fail "a failed publish left files in <out>: $(ls -A "${WORK}/reused")"
 expect_counts "index=0 amd64=1 arm64=1" "the failed publish attested" "$reused"
+
+log "an SBOM attestation in the older tag form stops publish, on an unsigned image and on a signed one"
+# an SBOM of another release, which the checks of a reused SBOM would refuse, so the guard must speak first
+python3 - "${WORK}/first/${AMD64_FILE}" "${WORK}/other-release.cdx.json" <<'EOF'
+import json, sys
+bom = json.load(open(sys.argv[1]))
+bom["metadata"]["component"]["version"] = "9.9.9"
+json.dump(bom, open(sys.argv[2], "w"))
+EOF
+for kind in unsigned signed; do
+  tagged="127.0.0.1:${port}/hivemq/tag-form-${kind}"
+  quietly "$CRANE" copy "${target}@${index_digest}" "${tagged}:2.4.0"
+  if [[ "$kind" == signed ]]; then
+    # with a signature bundle on the digest, cosign itself never looks at the tag form
+    quietly "$COSIGN" sign --yes --recursive --key "${WORK}/e2e.key" --new-bundle-format=true \
+      "${attest_flag_list[@]}" "${tagged}@${index_digest}"
+  fi
+  attest_tag_form "${WORK}/other-release.cdx.json" "${tagged}@${amd64_digest}"
+  if publish "${WORK}/tag-form-${kind}" e2e "$tagged" 2>"${WORK}/tag-form-${kind}.log"; then
+    fail "publish attested next to an SBOM attestation in the older tag form (${kind})"
+  fi
+  grep -q "sha256-${amd64_digest#sha256:}.att holds 1 SBOM attestations in the older tag form" \
+    "${WORK}/tag-form-${kind}.log" ||
+    fail "publish failed for another reason (${kind}): $(cat "${WORK}/tag-form-${kind}.log")"
+  expect_counts "index=0 amd64=0 arm64=0" "the refused publish attested (${kind})" "$tagged"
+done
 log "passed"

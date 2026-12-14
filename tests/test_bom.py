@@ -1,4 +1,4 @@
-"""The JSON form the files are written in, which must equal the form cosign gives a predicate."""
+"""The JSON form generate writes the files in, Go encoding/json's, so the same content gives the same bytes."""
 
 import tempfile
 import unittest

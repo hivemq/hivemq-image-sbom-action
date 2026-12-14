@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-# Go's encoding/json escapes these even inside strings, and cosign writes the predicate with it
+# Go's encoding/json escapes these even inside strings
 _GO_ESCAPES = {"<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029"}
 
 
@@ -22,11 +22,11 @@ def load(path: Path) -> Any:
 
 
 def serialize(data: Any) -> bytes:
-    """The bytes cosign gives a predicate.
+    """The SBOM in Go encoding/json's form: sorted keys, no spaces, `<`, `>`, `&`, U+2028 and U+2029 escaped.
 
-    cosign parses the predicate file and writes it again with Go's encoding/json, which sorts the keys, writes no
-    spaces and escapes `<`, `>`, `&`, U+2028 and U+2029. A file in this form has the bytes of the attestation's
-    predicate, so the first run and a rerun write the same download file.
+    The form makes `generate` write the same bytes for the same content. cosign parses the predicate file and writes
+    it again in its own form, so `publish` takes the attested bytes back as the download file; only JSON that a Go
+    float64 holds exactly keeps its content through that.
     """
     _check_go_compatible(data)
     text = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
@@ -45,9 +45,9 @@ def _check_go_compatible(data: Any) -> None:
         for value in data:
             _check_go_compatible(value)
     elif isinstance(data, float) or (isinstance(data, int) and not isinstance(data, bool) and abs(data) > 2**53):
-        raise SbomError(f"The SBOM holds the number {data!r}, which cosign would write differently")
+        raise SbomError(f"The SBOM holds the number {data!r}, which cosign would change")
     elif isinstance(data, str) and any("\ud800" <= character <= "\udfff" for character in data):
-        raise SbomError("The SBOM holds a string with a lone surrogate, which cosign would write differently")
+        raise SbomError("The SBOM holds a string with a lone surrogate, which cosign would change")
 
 
 def write(path: Path, data: Any) -> None:

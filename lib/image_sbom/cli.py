@@ -13,7 +13,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .attestations import Predicate, carries, predicates
+from .attestations import Predicate, carries, predicates, same_json, with_content
 from .bom import SbomError, load, write
 from .checks import check
 from .extract import extract_sboms
@@ -21,7 +21,7 @@ from .image import describe_image, own_license
 from .plugin import load_plugin_sboms, merge
 from .registry import (
     bundle_layer, file_name, is_sbom_bundle, may_use_plain_http, platforms, referrer_digests, registry_host,
-    registry_urls, split_image,
+    registry_urls, split_image, tag_form_sboms,
 )
 from .runtime import correct_own_packages, correct_runtime, jvm_release
 
@@ -76,13 +76,18 @@ def _predicate(args: argparse.Namespace) -> int:
         return 0
     if args.match:
         return 0 if carries(found, args.match.read_bytes()) else NO
+    if args.match_content:
+        return 0 if with_content(found, args.match_content.read_bytes()) else NO
+    if args.adopt:
+        return _adopt(found, args.adopt)
     if None in (args.vendors, args.version, args.digest, args.arch):
         raise SbomError("predicate --write needs --vendors, --version, --digest and --arch to check the SBOM")
     # the registry lists referrers in no fixed order; with several, the oldest SBOM is the one published first, and one
     # the index already carries comes before the others, so that the index does not get a second SBOM of the platform
     on_index = predicates(args.index.read_text().splitlines()) if args.index is not None else []
-    preferred = [p for p in found if carries(on_index, p.raw)]
-    chosen = min(preferred or found, key=_age)
+    preferred = [p for p in found if any(same_json(p.data, q.data) for q in on_index)]
+    # the raw bytes break a tie between attestations of the same SBOM, as _adopt does
+    chosen = min(preferred or found, key=lambda p: (_age(p), p.raw))
     if len(found) > 1:
         which = "the oldest one the index carries" if preferred else "the oldest one"
         print(f"image-sbom: warning: {len(found)} SBOM attestations, {which} is used", file=sys.stderr)
@@ -98,6 +103,18 @@ def _predicate(args: argparse.Namespace) -> int:
         return _report(errors)
     # the attested bytes themselves, so that the download file is the attestation's SBOM byte for byte
     args.write.write_bytes(chosen.raw)
+    return 0
+
+
+def _adopt(found: list[Predicate], path: Path) -> int:
+    # cosign may write the predicate in another form than the file, so the file takes the attested bytes, and the
+    # download file stays the attestation's SBOM byte for byte; among several such attestations, the same pick each time
+    content = path.read_bytes()
+    matching = with_content(found, content)
+    if not matching:
+        return NO
+    exact = [p for p in matching if p.raw == content]
+    path.write_bytes((exact[0] if exact else min(matching, key=lambda p: p.raw)).raw)
     return 0
 
 
@@ -151,6 +168,11 @@ def _registry_urls(args: argparse.Namespace) -> int:
 def _referrer_digests(_: argparse.Namespace) -> int:
     for digest in referrer_digests(_json_from_stdin("a referrers index")):
         print(digest)
+    return 0
+
+
+def _tag_form_sboms(_: argparse.Namespace) -> int:
+    print(tag_form_sboms(_json_from_stdin("a tag-form attestation manifest")))
     return 0
 
 
@@ -226,6 +248,12 @@ def _parser() -> argparse.ArgumentParser:
     predicate.set_defaults(command=_predicate)
     action = predicate.add_mutually_exclusive_group(required=True)
     action.add_argument("--match", type=Path, help="exit 0 when an attestation carries exactly this file")
+    action.add_argument(
+        "--match-content", type=Path, help="exit 0 when an attestation carries the JSON of this file, in any form"
+    )
+    action.add_argument(
+        "--adopt", type=Path, help="replace this file with the attested bytes of the same JSON; exit 3 without them"
+    )
     action.add_argument("--write", type=Path, help="check the attested SBOM and write it to this file")
     action.add_argument("--count", action="store_true", help="print how many SBOMs the attestations carry")
     predicate.add_argument("--vendors", type=Path)
@@ -264,6 +292,9 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("referrer-digests", help="print the digests a referrers index on stdin lists").set_defaults(
         command=_referrer_digests
     )
+    commands.add_parser(
+        "tag-form-sboms", help="print how many SBOM attestations the tag-form attestation manifest on stdin holds"
+    ).set_defaults(command=_tag_form_sboms)
     commands.add_parser("bundle-layer", help="print the bundle layer of a referrer manifest on stdin").set_defaults(
         command=_bundle_layer
     )

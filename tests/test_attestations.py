@@ -4,7 +4,7 @@ import base64
 import json
 import unittest
 
-from image_sbom.attestations import carries, predicates
+from image_sbom.attestations import carries, predicates, same_json, with_content
 from image_sbom.bom import SbomError, serialize
 
 PREDICATE = {"bomFormat": "CycloneDX", "specVersion": "1.6", "components": [{"name": "a", "purl": "pkg:x/a?b=1&c=2"}]}
@@ -17,7 +17,8 @@ STATEMENT = {
 
 
 def envelope(statement: dict) -> str:
-    """A DSSE envelope as cosign prints it, with the statement written the way cosign writes it."""
+    """A DSSE envelope as cosign prints it, the statement in Go encoding/json's form, as cosign up to 3.0.5 writes
+    it."""
     return envelope_of(serialize(statement).decode())
 
 
@@ -70,6 +71,37 @@ class CarriesTest(unittest.TestCase):
 
     def test_not_another_content(self):
         self.assertFalse(carries(predicates([envelope(STATEMENT)]), serialize(dict(PREDICATE, specVersion="1.5"))))
+
+
+class SameContentTest(unittest.TestCase):
+
+    def test_the_same_json_in_another_form(self):
+        # protojson, which cosign 3.0.6 and later write the statement with, leaves & unescaped and may add spaces
+        for separators in ((",", ":"), (", ", ":")):
+            with self.subTest(separators=separators):
+                # the statement's fields in their proto order, the values with their keys sorted
+                values = {
+                    field: json.dumps(STATEMENT[field], sort_keys=True, ensure_ascii=False, separators=separators)
+                    for field in ("_type", "subject", "predicateType", "predicate")
+                }
+                text = "{" + separators[0].join(f"{json.dumps(field)}:{value}" for field, value in values.items()) + "}"
+                found = predicates([envelope_of(text)])
+                self.assertEqual(found, with_content(found, serialize(PREDICATE)))
+                self.assertFalse(carries(found, serialize(PREDICATE)))
+
+    def test_true_is_not_one(self):
+        found = predicates([envelope(dict(STATEMENT, predicate={"a": True}))])
+        self.assertEqual([], with_content(found, serialize({"a": 1})))
+        self.assertTrue(same_json({"a": [1, None, "x"]}, {"a": [1.0, None, "x"]}))
+        self.assertFalse(same_json({"a": False}, {"a": 0}))
+
+    def test_not_another_content(self):
+        found = predicates([envelope(STATEMENT)])
+        self.assertEqual([], with_content(found, serialize(dict(PREDICATE, specVersion="1.5"))))
+
+    def test_fails_on_a_file_that_is_not_json(self):
+        with self.assertRaisesRegex(SbomError, "cannot be read as JSON"):
+            with_content(predicates([envelope(STATEMENT)]), b"not json")
 
 
 if __name__ == "__main__":
