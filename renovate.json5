@@ -3,6 +3,14 @@
     extends: [
         'local>hivemq/renovate-config:default.json5',
     ],
+    baseBranchPatterns: [
+        'main',
+    ],
+    useBaseBranchConfig: 'merge',
+    branchPrefix: 'renovate/hivemq-image-sbom-action/',
+    addLabels: [
+        'integrations-team-coordination',
+    ],
     customManagers: [
         {
             customType: 'regex',
