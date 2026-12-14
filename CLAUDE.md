@@ -3,7 +3,7 @@
 ## Project Overview
 
 Writes, attests (cosign, OCI referrers) and checks the CycloneDX SBOM of each platform image of a pushed HiveMQ image.
-The release pipelines call it after the push and the image signature. README.md describes the behavior; read it first.
+The release pipelines call it after the push, signed image or not. README.md describes the behavior; read it first.
 
 ## Tech Stack
 
@@ -53,7 +53,7 @@ The release pipelines call it after the push and the image signature. README.md 
 PYTHONPATH=lib python3 -m unittest discover -s tests -t .   # unit tests
 shellcheck -x bin/image-sbom lib/tools.sh tests/*.sh scripts/*.sh
 IMAGE_SBOM_USE_PATH=1 tests/e2e.sh                         # local registry, throwaway keys, a few minutes
-IMAGE_SBOM_USE_PATH=1 tests/referrers.sh                   # Docker Hub, read-only
+IMAGE_SBOM_USE_PATH=1 tests/referrers.sh                   # what publish reads on Docker Hub, read-only
 ```
 
 `tests/test_command_line.py`, `tests/test_generate.py` (stub tools on `PATH`), `tests/test_sbom_bundles.py` and

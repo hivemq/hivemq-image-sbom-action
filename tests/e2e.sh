@@ -144,6 +144,12 @@ attest_with() {
     --new-bundle-format=true "${attest_flag_list[@]}" "$3"
 }
 
+# sign_image <image> signs an image index and its platform images with the throwaway key, as attest_with attests
+sign_image() {
+  quietly "$COSIGN" sign --yes --recursive --key "${WORK}/e2e.key" --new-bundle-format=true "${attest_flag_list[@]}" \
+    "$1"
+}
+
 # the number of SBOM attestations of a digest in a repository; crane's registry has no referrers API, so cosign keeps
 # the referrers in the fallback tag sha256-<hex>, as the OCI distribution specification describes
 referrers() {
@@ -195,18 +201,12 @@ fi
 grep -q "carries no verified SBOM attestation" "${WORK}/none.log" ||
   fail "verify failed for another reason: $(cat "${WORK}/none.log")"
 
-log "the image is signed, as the release pipelines sign before the SBOM step"
-quietly "$COSIGN" sign --yes --recursive --key "${WORK}/e2e.key" --new-bundle-format=true "${attest_flag_list[@]}" \
-  "${target}@${index_digest}"
-
-log "an earlier, interrupted run attested the amd64 SBOM on the amd64 image and on the index only"
+log "an earlier, interrupted run attested the amd64 SBOM on the amd64 image only"
 quietly image_sbom generate --image "${target}:2.4.0" --version 2.4.0 --out "${WORK}/earlier" "${license[@]}"
-for digest in "$amd64_digest" "$index_digest"; do
-  attest_with e2e "${WORK}/earlier/${AMD64_FILE}" "${target}@${digest}"
-done
-expect_counts "index=1 amd64=1 arm64=0" "the earlier run"
+attest_with e2e "${WORK}/earlier/${AMD64_FILE}" "${target}@${amd64_digest}"
+expect_counts "index=0 amd64=1 arm64=0" "the earlier run"
 
-log "publish completes what is missing"
+log "publish on the unsigned image completes what is missing, on an index and an arm64 image without any bundle"
 publish "${WORK}/first" || fail "the first publish"
 expect_counts "index=2 amd64=1 arm64=1" "after the first publish"
 # the same SBOM as the earlier run's file, in the form cosign gave it when it attested it
@@ -239,6 +239,17 @@ EOF
 log "verify passes on the files of the first publish"
 image_sbom verify --image "${target}:2.4.0" --out "${WORK}/first" --public-key "${WORK}/e2e.pub" \
   2>"${WORK}/verify.log" || fail "verify failed on the files of the first publish: $(cat "${WORK}/verify.log")"
+
+log "a rerun on the unsigned image, whose digests carry SBOM bundles only, attests nothing"
+publish "${WORK}/unsigned-rerun" || fail "the rerun on the unsigned image"
+expect_counts "index=2 amd64=1 arm64=1" "the rerun on the unsigned image attested again"
+for file in "$AMD64_FILE" "$ARM64_FILE"; do
+  cmp -s "${WORK}/first/${file}" "${WORK}/unsigned-rerun/${file}" ||
+    fail "the rerun on the unsigned image wrote another ${file}"
+done
+
+log "the image is signed now; the second publish must tell the signature bundles from the SBOM bundles"
+sign_image "${target}@${index_digest}"
 
 log "a second publish, logged in to the registry, attests nothing and writes the same bytes"
 REGISTRY_USERNAME=e2e REGISTRY_PASSWORD=e2e publish "${WORK}/second" || fail "the second publish"
@@ -355,6 +366,21 @@ grep -q "no-such-flag" "${WORK}/reused.log" || fail "publish failed for another 
 [[ -z "$(ls -A "${WORK}/reused")" ]] || fail "a failed publish left files in <out>: $(ls -A "${WORK}/reused")"
 expect_counts "index=0 amd64=1 arm64=1" "the failed publish attested" "$reused"
 
+log "a rerun on an image signed before it, whose earlier run also reached the index, attests next to the signatures"
+presigned="127.0.0.1:${port}/hivemq/presigned"
+quietly "$CRANE" copy "${target}@${index_digest}" "${presigned}:2.4.0"
+sign_image "${presigned}@${index_digest}"
+for digest in "$amd64_digest" "$index_digest"; do
+  attest_with e2e "${WORK}/first/${AMD64_FILE}" "${presigned}@${digest}"
+done
+publish "${WORK}/presigned" e2e "$presigned" 2>"${WORK}/presigned.log" ||
+  fail "the rerun on an image signed before it: $(cat "${WORK}/presigned.log")"
+grep -qF "${presigned}@${amd64_digest} already carries an SBOM attestation" "${WORK}/presigned.log" ||
+  fail "the rerun did not reuse the amd64 SBOM: $(cat "${WORK}/presigned.log")"
+grep -qF "${presigned}@${arm64_digest} carries no SBOM attestation yet" "${WORK}/presigned.log" ||
+  fail "the rerun did not scan the arm64 image: $(cat "${WORK}/presigned.log")"
+expect_counts "index=2 amd64=1 arm64=1" "the rerun on an image signed before it" "$presigned"
+
 log "an SBOM attestation in the older tag form stops publish, on an unsigned image and on a signed one"
 # an SBOM of another release, which the checks of a reused SBOM would refuse, so the guard must speak first
 python3 - "${WORK}/first/${AMD64_FILE}" "${WORK}/other-release.cdx.json" <<'EOF'
@@ -368,8 +394,7 @@ for kind in unsigned signed; do
   quietly "$CRANE" copy "${target}@${index_digest}" "${tagged}:2.4.0"
   if [[ "$kind" == signed ]]; then
     # with a signature bundle on the digest, cosign itself never looks at the tag form
-    quietly "$COSIGN" sign --yes --recursive --key "${WORK}/e2e.key" --new-bundle-format=true \
-      "${attest_flag_list[@]}" "${tagged}@${index_digest}"
+    sign_image "${tagged}@${index_digest}"
   fi
   attest_tag_form "${WORK}/other-release.cdx.json" "${tagged}@${amd64_digest}"
   if publish "${WORK}/tag-form-${kind}" e2e "$tagged" 2>"${WORK}/tag-form-${kind}.log"; then

@@ -107,27 +107,21 @@ or later, curl and `sha256sum`; GitHub's ubuntu-24.04 and later runners have the
 
 ## In a release pipeline
 
-The step runs after the push and after the image signature (`cosign sign --recursive`), as its own entry point that
-also accepts an existing release tag (a `workflow_dispatch` input, a Jenkins parameter), because a rerun of a whole
-release skips a tag that already exists. Two runs for one tag at the same time could both find no attestation and
-both attest, so the calling workflow runs one at a time per image and tag (a `concurrency` group in GitHub Actions,
-`disableConcurrentBuilds` in Jenkins). The pipeline then uploads the files of `<out>`, which must hold no SBOM file of
-another run, next to the release's other downloads. cosign loads Sigstore's public signing config through its TUF
-mirror (`tuf-repo-cdn.sigstore.dev`) and takes the transparency log and a timestamp authority from it, currently
-`rekor.sigstore.dev` and `timestamp.sigstore.dev`, so the release job needs to reach those three.
+The step runs after the push, as its own entry point that also accepts an existing release tag (a `workflow_dispatch`
+input, a Jenkins parameter), because a rerun of a whole release skips a tag that already exists. Two runs for one tag
+at the same time could both find no attestation and both attest, so the calling workflow runs one at a time per image
+and tag (a `concurrency` group in GitHub Actions, `disableConcurrentBuilds` in Jenkins). The step needs no image
+signature and does not sign. A pipeline that signs its images signs them before the step: on a registry without the
+referrers API cosign keeps signatures and attestations in one fallback tag (`sha256-<hex>`), where two writers at once
+can lose one, and a signing step after it that first checks `cosign verify` would find the step's attestation and skip
+signing with an older cosign (see Known limits). The pipeline then uploads the files of `<out>`, which must hold no
+SBOM file of another run, next to the release's other downloads. cosign loads Sigstore's public signing config
+through its TUF mirror (`tuf-repo-cdn.sigstore.dev`) and takes the transparency log and a timestamp authority from it,
+currently `rekor.sigstore.dev` and `timestamp.sigstore.dev`, so the release job needs to reach those three.
 
 GitHub Actions, MQTT CLI as the example, after the push:
 
 ```yaml
-      - name: Sign the MQTT CLI image
-        env:
-          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY_DOCKER_HUB }}
-          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD_DOCKER_HUB }}
-        run: |
-          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "hivemq/mqtt-cli:${version}")
-          cosign sign --yes --recursive --key env://COSIGN_PRIVATE_KEY --new-bundle-format=true \
-            "hivemq/mqtt-cli@${digest}"
-
       - name: SBOM of the MQTT CLI image
         uses: hivemq/hivemq-image-sbom-action@<commit> # <version>
         env:
@@ -189,8 +183,11 @@ trusted when its checksum is first taken.
 
 ## Known limits
 
-- Only Docker Hub gets the attestations; Harbor and the central ECR follow once the registry's signing scheme is
-  decided.
+- Only Docker Hub gets the attestations; Harbor and the central ECR follow once the key that attests on those
+  registries is decided.
+- cosign 3 releases before 3.1.6 take an SBOM attestation for an image signature (sigstore/cosign#5253), and so does
+  cosign 2.6.6, the latest cosign 2, which lacks the fix; `cosign verify --key` with such a client passes on an
+  unsigned image once this step attested it.
 - The tests never upload to the public transparency log, so the first upload of a full-size SBOM attestation happens
   in a release.
 - The referrer listing that guards against a second attestation takes a pull token from `crane auth token`, which only a
@@ -206,7 +203,7 @@ trusted when its checksum is first taken.
 PYTHONPATH=lib python3 -m unittest discover -s tests -t .   # unit tests; bash 4.4+ and curl on PATH
 IMAGE_SBOM_USE_PATH=1 tests/e2e.sh                         # publish, verify and reruns against a local registry
 tests/grype.sh                                             # grype matches the runtime entry (Linux, CI)
-IMAGE_SBOM_USE_PATH=1 tests/referrers.sh                   # counts SBOM attestations on Docker Hub, read-only
+IMAGE_SBOM_USE_PATH=1 tests/referrers.sh                   # what publish reads on Docker Hub, read-only
 ```
 
 `tests/e2e.sh` copies `hivemq/hivemq-platform-operator:2.4.0` into a `crane registry serve` instance, adds the license
@@ -214,13 +211,17 @@ plugin's SBOM of the operator jar to it and signs with throwaway keys; no attest
 log. It covers:
 
 - a wrong key, and `verify` on an image without attestations;
-- a rerun after an interrupted run that attested one platform image only, and a rerun that attests nothing;
+- a publish on an unsigned image after an interrupted run that attested one platform image only, with no bundle on
+  the index and the other platform image, and a rerun that attests nothing, before and after the image is signed;
 - a changed file, a file with the attested SBOM in another form than the attested bytes, and files of another run in
   `<out>`;
 - an SBOM attestation signed with another key on a platform image or on the index, which stops `publish` before it
   attests anything;
 - a publish whose attestation fails after reusing both platform SBOMs, which leaves `<out>` empty;
+- a rerun on an image signed before it, after an interrupted run that attested one platform image and the index,
+  which reuses that SBOM and scans and attests the other platform image next to the signatures;
 - an SBOM attestation in the older tag form, on an unsigned and on a signed image.
 
-`tests/referrers.sh` covers what the local registry cannot: Docker Hub's referrers API, its pull token and its answer
-for a missing tag-form attestation.
+`tests/referrers.sh` covers what the local registry cannot: Docker Hub's referrers API, its pull token, its answer
+for a missing tag-form attestation, and cosign's answer from Docker Hub for a digest without any bundle, as every
+digest of an unsigned image is before its first publish. It needs crane and cosign.

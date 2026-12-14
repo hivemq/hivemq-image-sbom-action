@@ -50,7 +50,7 @@ jobs:
       - run: tests/grype.sh
 
   referrers:
-    name: count SBOM attestations on Docker Hub, read-only
+    name: what publish reads on Docker Hub, read-only
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
