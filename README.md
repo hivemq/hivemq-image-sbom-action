@@ -1,4 +1,4 @@
-# hivemq-image-sbom
+# hivemq-image-sbom-action
 
 Writes, attests and checks the CycloneDX SBOM of a pushed HiveMQ image: one SBOM per platform image (linux/amd64,
 linux/arm64), describing the image as customers run it, with its operating system packages, its Java runtime and our
@@ -129,7 +129,7 @@ GitHub Actions, MQTT CLI as the example, after the push:
             "hivemq/mqtt-cli@${digest}"
 
       - name: SBOM of the MQTT CLI image
-        uses: hivemq/hivemq-image-sbom@<commit> # <version>
+        uses: hivemq/hivemq-image-sbom-action@<commit> # <version>
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY_DOCKER_HUB }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD_DOCKER_HUB }}
@@ -150,12 +150,12 @@ SBOM files there. Its `key` defaults to `env://COSIGN_PRIVATE_KEY` and `public-k
 Jenkins, the platform image as the example, with the license values of the platform's product-level SBOM:
 
 ```groovy
-dir('hivemq-image-sbom') {
+dir('hivemq-image-sbom-action') {
     checkout scmGit(branches: [[name: '<commit>']], userRemoteConfigs: [[
-            url: 'https://github.com/hivemq/hivemq-image-sbom.git', credentialsId: 'hivemq-jenkins']])
+            url: 'https://github.com/hivemq/hivemq-image-sbom-action.git', credentialsId: 'hivemq-jenkins']])
 }
 withCredentials([file(credentialsId: '<cosign key>', variable: 'COSIGN_KEY_FILE'), /* password, registry */]) {
-    sh '''hivemq-image-sbom/bin/image-sbom publish --image "hivemq/hivemq4:${VERSION}" --version "${VERSION}" \
+    sh '''hivemq-image-sbom-action/bin/image-sbom publish --image "hivemq/hivemq4:${VERSION}" --version "${VERSION}" \
           --out build/artifacts/release/image-sbom \
           --license LicenseRef-HiveMQ-Subscription-Agreement \
           --license-url https://www.hivemq.com/legal/subscription-agreement \
