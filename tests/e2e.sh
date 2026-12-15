@@ -193,6 +193,15 @@ grep -q "does not belong" "${WORK}/wrong.log" ||
   fail "the wrong key failed for another reason: $(cat "${WORK}/wrong.log")"
 expect_counts "index=0 amd64=0 arm64=0" "the wrong key attested"
 
+log "check passes the key pair a pipeline attests with, and refuses a key of another pair"
+image_sbom check --key "${WORK}/e2e.key" --public-key "${WORK}/e2e.pub" 2>"${WORK}/check.log" ||
+  fail "check refused the key pair: $(cat "${WORK}/check.log")"
+if image_sbom check --key "${WORK}/other.key" --public-key "${WORK}/e2e.pub" 2>"${WORK}/check-other.log"; then
+  fail "check passed a key of another pair"
+fi
+grep -q "does not belong" "${WORK}/check-other.log" ||
+  fail "check failed for another reason: $(cat "${WORK}/check-other.log")"
+
 log "verify fails on an image without any attestation"
 if image_sbom verify --image "${target}:2.4.0" --out "${WORK}/none" --public-key "${WORK}/e2e.pub" \
   2>"${WORK}/none.log"; then

@@ -2,11 +2,11 @@ name: Image SBOM
 description: Writes, attests and checks the CycloneDX SBOM of each platform image of a pushed image
 inputs:
   command:
-    description: generate, publish or verify
+    description: generate, publish, verify or check
     default: publish
   image:
-    description: The pushed image as <repository>:<tag>
-    required: true
+    description: The pushed image as <repository>:<tag>, for every command but check
+    required: false
   version:
     description: The release version, written on the SBOM's top-level component (generate and publish)
     required: false
@@ -14,22 +14,22 @@ inputs:
     description: The directory for the SBOM files and their .sha256 files; give each image its own directory
     default: image-sbom
   license:
-    description: SPDX id or LicenseRef- of the product license (generate and publish)
+    description: SPDX id or LicenseRef- of the product license (generate, publish, check)
     required: false
   license-url:
-    description: URL of the product license terms (generate and publish)
+    description: URL of the product license terms (generate, publish, check)
     required: false
   license-text:
-    description: Text of the product license terms, or a statement of them (generate and publish)
+    description: Text of the product license terms, or a statement of them (generate, publish, check)
     required: false
   no-java-runtime:
     description: true for an image without a Java runtime, such as the operator's init image (generate and publish)
     default: 'false'
   key:
-    description: The cosign key that signs the attestations (publish)
+    description: The cosign key that signs the attestations (publish, check)
     default: env://COSIGN_PRIVATE_KEY
   public-key:
-    description: The cosign public key that checks them (publish and verify)
+    description: The cosign public key that checks them (publish, verify, check)
     default: https://www.hivemq.com/cosign.pub
 runs:
   using: composite
@@ -49,6 +49,14 @@ runs:
         INPUT_KEY: ${{ inputs.key }}
         INPUT_PUBLIC_KEY: ${{ inputs.public-key }}
       run: |
+        # check takes the keys and the license options, no image
+        if [[ "$INPUT_COMMAND" == check ]]; then
+          args=(--key "$INPUT_KEY" --public-key "$INPUT_PUBLIC_KEY")
+          if [[ -n "$INPUT_LICENSE" ]]; then args+=(--license "$INPUT_LICENSE"); fi
+          if [[ -n "$INPUT_LICENSE_URL" ]]; then args+=(--license-url "$INPUT_LICENSE_URL"); fi
+          if [[ -n "$INPUT_LICENSE_TEXT" ]]; then args+=(--license-text "$INPUT_LICENSE_TEXT"); fi
+          exec "${GITHUB_ACTION_PATH}/bin/image-sbom" check "${args[@]}"
+        fi
         args=(--image "$INPUT_IMAGE" --out "$INPUT_OUT")
         # verify refuses the options of the SBOM's content
         if [[ "$INPUT_COMMAND" != verify ]]; then

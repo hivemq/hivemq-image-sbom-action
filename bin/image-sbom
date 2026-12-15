@@ -25,6 +25,7 @@ Usage:
   image-sbom publish  --image <repository>:<tag> --version <version> --out <dir> <license>
                       --key <cosign key> --public-key <cosign public key> [--no-java-runtime]
   image-sbom verify   --image <repository>:<tag> --out <dir> --public-key <cosign public key>
+  image-sbom check    --key <cosign key> --public-key <cosign public key> [<license>]
 
 <license> is --license <SPDX id or LicenseRef-> --license-url <url> [--license-text <text>].
 An option given an empty value counts as absent.
@@ -34,6 +35,9 @@ publish   reuses the SBOM of each platform image that already carries a verified
           others, attests them on their platform image and every missing one on the index, then verifies.
 generate and publish first remove this release's files of an earlier run from <out> and stop on other SBOM files there.
 verify    checks that each platform image and the index carry the files of <out> as verified attestations.
+check     checks what publish needs before an image is pushed: Python, the pinned tools, --public-key, a --key that
+          COSIGN_PASSWORD unlocks and that belongs to --public-key, the license options when given, and that
+          COSIGN_REPOSITORY is not set.
 Options:
 --no-java-runtime  the image ships no Java runtime, such as the operator's init image; a runtime found fails.
 --base-image       scans a base image to check its runtime entry; no license options, no --no-java-runtime.
@@ -86,7 +90,7 @@ py() {
 parse_args() {
   COMMAND=${1:-}
   case $COMMAND in
-    generate | publish | verify) ;;
+    generate | publish | verify | check) ;;
     -h | --help) usage; exit 0 ;;
     '') usage >&2; exit 2 ;;
     *) usage_error "unknown command '${COMMAND}'" ;;
@@ -483,14 +487,22 @@ fetch_public_key() {
 }
 
 # an attestation signed with another key cannot be verified, so a rerun would not see it and would attest again
+# check_key_pair [<note>] fails unless COSIGN_PASSWORD unlocks --key and --key belongs to --public-key; the note goes
+# into the message
 check_key_pair() {
-  local actual
+  local actual note=${1:-}
   if ! actual=$("$COSIGN" public-key --key "$KEY" 2>"${WORK_ROOT}/public-key.log"); then
     cat "${WORK_ROOT}/public-key.log" >&2
-    fail "cosign cannot read the key --key names"
+    fail "cosign cannot read the key --key names${note:+; ${note}}"
   fi
   [[ "$(tr -d '[:space:]' <<<"$actual")" == "$(tr -d '[:space:]' <"$PUBLIC_KEY")" ]] ||
-    fail "--key does not belong to --public-key; nothing was attested"
+    fail "--key does not belong to --public-key${note:+; ${note}}"
+}
+
+# check runs what publish checks first, so that a pipeline can run it before it pushes the image
+check() {
+  check_key_pair
+  log "--key belongs to --public-key, and the tools publish runs are in place"
 }
 
 generate() {
@@ -505,7 +517,7 @@ generate() {
 # a rerun completes what is missing: cosign stores each attestation as a new referrer, so attesting a digest again
 # would leave two SBOMs on it; nothing is attested before every platform image's SBOM has passed the checks
 publish() {
-  check_key_pair
+  check_key_pair "nothing was attested"
   local entry digest arch name verified found="${WORK_ROOT}/found.jsonl" index="${WORK_ROOT}/index.jsonl"
   local attest_on_platform=() on_index=() lacking
   if find_attestations "${REPOSITORY}@${INDEX_DIGEST}" "$index" "nothing was attested"; then
@@ -641,16 +653,20 @@ main() {
       require IMAGE OUT PUBLIC_KEY
       refuse VERSION LICENSE LICENSE_URL LICENSE_TEXT KEY BASE_IMAGE NO_JAVA_RUNTIME
       ;;
+    check)
+      require KEY PUBLIC_KEY
+      refuse IMAGE VERSION OUT BASE_IMAGE NO_JAVA_RUNTIME
+      ;;
   esac
   [[ "${PUBLIC_KEY,,}" != http://* ]] || usage_error "--public-key must be an https URL or a file"
   check_python
   refuse_bad_values IMAGE VERSION OUT KEY PUBLIC_KEY LICENSE LICENSE_URL LICENSE_TEXT
   # a path that starts with - would read as an option of mkdir, mv and the Python commands
   [[ "$OUT" != -* ]] || OUT="./${OUT}"
-  read_image "$IMAGE"
+  [[ "$COMMAND" == check ]] || read_image "$IMAGE"
   [[ -z "$LICENSE" ]] || check_license
   # cosign would read and write the attestations in that repository, while the guards read the image's own
-  [[ "$COMMAND" == verify ]] || prepare_out
+  [[ "$COMMAND" == verify || "$COMMAND" == check ]] || prepare_out
   # after prepare_out, so that a publish stopped here leaves no earlier file of this release in <out>
   [[ "$COMMAND" == generate || -z "${COSIGN_REPOSITORY:-}" ]] ||
     fail "COSIGN_REPOSITORY is set; this step attests in the image's own repository"
@@ -668,9 +684,12 @@ main() {
     generate) install_tools syft crane cyclonedx ;;
     publish) install_tools syft crane cosign cyclonedx ;;
     verify) install_tools crane cosign ;;
+    check) install_tools syft crane cosign cyclonedx ;;
   esac
-  login
-  resolve_platforms
+  if [[ "$COMMAND" != check ]]; then
+    login
+    resolve_platforms
+  fi
   "$COMMAND"
 }
 

@@ -64,7 +64,6 @@ class Redirect(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
-    # noinspection PyShadowingBuiltins
     def log_message(self, format: str, *args) -> None:
         pass
 
@@ -79,13 +78,13 @@ def stub_python(directory: str, script: str) -> str:
 
 class CommandLineTest(unittest.TestCase):
 
-    def assertUsageError(self, message: str, *args: str) -> subprocess.CompletedProcess:
+    def assert_usage_error(self, message: str, *args: str) -> subprocess.CompletedProcess:
         result = image_sbom(*args)
         self.assertEqual(2, result.returncode, result.stderr.decode())
         self.assertIn(message, result.stderr.decode())
         return result
 
-    def assertPastTheChecks(self, *args: str):
+    def assert_past_the_checks(self, *args: str):
         """The run gets to the tool install, which stops it: on Linux at the tool directory, elsewhere at once."""
         with tempfile.TemporaryDirectory() as directory:
             result = image_sbom(*args, "--out", directory)
@@ -100,27 +99,27 @@ class CommandLineTest(unittest.TestCase):
                 self.assertTrue(result.stdout.startswith(b"Usage:"))
 
     def test_no_command(self):
-        self.assertUsageError("Usage:")
+        self.assert_usage_error("Usage:")
 
     def test_unknown_command(self):
-        self.assertUsageError("unknown command 'frob'", "frob", "--bogus")
+        self.assert_usage_error("unknown command 'frob'", "frob", "--bogus")
 
     def test_unknown_option_even_in_last_position(self):
-        self.assertUsageError("unknown argument --frobnicate", "generate", *IMAGE, "--frobnicate")
+        self.assert_usage_error("unknown argument --frobnicate", "generate", *IMAGE, "--frobnicate")
 
     def test_option_without_value(self):
-        self.assertUsageError("--out needs a value", "generate", *IMAGE, "--out")
+        self.assert_usage_error("--out needs a value", "generate", *IMAGE, "--out")
 
     def test_required_options(self):
-        self.assertUsageError("--version is required", "generate", *IMAGE, "--out", "x", *LICENSE)
-        self.assertUsageError("--license is required", "generate", *IMAGE, "--version", "1", "--out", "x")
-        self.assertUsageError(
+        self.assert_usage_error("--version is required", "generate", *IMAGE, "--out", "x", *LICENSE)
+        self.assert_usage_error("--license is required", "generate", *IMAGE, "--version", "1", "--out", "x")
+        self.assert_usage_error(
             "--license-url is required", "publish", *IMAGE, "--version", "1", "--out", "x", "--license", "MIT",
             "--key", "k", "--public-key", "p",
         )
-        self.assertUsageError("--key is required", "publish", *IMAGE, "--version", "1", "--out", "x", *LICENSE)
-        self.assertUsageError("--public-key is required", "verify", *IMAGE, "--out", "x")
-        self.assertUsageError("--version is required", "generate", *IMAGE, "--version", "", "--out", "x", *LICENSE)
+        self.assert_usage_error("--key is required", "publish", *IMAGE, "--version", "1", "--out", "x", *LICENSE)
+        self.assert_usage_error("--public-key is required", "verify", *IMAGE, "--out", "x")
+        self.assert_usage_error("--version is required", "generate", *IMAGE, "--version", "", "--out", "x", *LICENSE)
 
     def test_blank_values(self):
         commands = {
@@ -137,7 +136,7 @@ class CommandLineTest(unittest.TestCase):
                 with self.subTest(option=option, blank=blank):
                     args = list(commands[command])
                     args[args.index(option) + 1] = blank
-                    self.assertUsageError(f"{option} is blank", *args)
+                    self.assert_usage_error(f"{option} is blank", *args)
 
     def test_a_run_that_fails_at_the_tool_install_leaves_no_sbom_in_out(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -149,12 +148,12 @@ class CommandLineTest(unittest.TestCase):
             self.assertEqual([], list(Path(directory).iterdir()))
 
     def test_an_empty_value_is_not_blank(self):
-        self.assertPastTheChecks("generate", *IMAGE, "--version", "1", *LICENSE, "--license-text", "")
+        self.assert_past_the_checks("generate", *IMAGE, "--version", "1", *LICENSE, "--license-text", "")
 
     def test_license_texts_that_are_not_blank(self):
         for text in (" The terms ", "-see-terms"):
             with self.subTest(text=text):
-                self.assertPastTheChecks("generate", *IMAGE, "--version", "1", *LICENSE, "--license-text", text)
+                self.assert_past_the_checks("generate", *IMAGE, "--version", "1", *LICENSE, "--license-text", text)
 
     def test_an_image_that_is_not_a_repository_and_tag(self):
         reasons = {
@@ -163,7 +162,7 @@ class CommandLineTest(unittest.TestCase):
         }
         for image, reason in reasons.items():
             with self.subTest(image=image):
-                result = self.assertUsageError(
+                result = self.assert_usage_error(
                     "--image is not a valid <repository>:<tag>", "generate", "--image", image,
                     "--version", "1", "--out", "x", *LICENSE,
                 )
@@ -201,35 +200,60 @@ class CommandLineTest(unittest.TestCase):
             ("--license", "Apache-2.0", "--license-url", "www.example.com/l"),
         ):
             with self.subTest(license_options=license_options):
-                result = self.assertUsageError(
+                result = self.assert_usage_error(
                     "the license options are not valid", "generate", *IMAGE, "--version", "1", "--out", "x",
                     *license_options,
                 )
                 self.assertNotRegex(result.stderr.decode(), "cannot create|pinned tools")
 
     def test_options_a_command_does_not_take(self):
-        self.assertUsageError(
+        self.assert_usage_error(
             "--key is not for generate", "generate", *IMAGE, "--version", "1", "--out", "x", *LICENSE, "--key", "k"
         )
-        self.assertUsageError(
+        self.assert_usage_error(
             "--base-image is not for publish", "publish", *IMAGE, "--version", "1", "--out", "x", *LICENSE,
             "--key", "k", "--public-key", "p", "--base-image",
         )
         for option in (["--version", "1"], ["--license-text", "t"], ["--key", "k"], ["--no-java-runtime"]):
             with self.subTest(option=option):
-                self.assertUsageError(
+                self.assert_usage_error(
                     f"{option[0]} is not for verify", "verify", *IMAGE, "--out", "x", "--public-key", "p", *option
                 )
 
+    def test_check_takes_the_keys_and_the_license_options(self):
+        self.assert_usage_error("--key is required", "check", "--public-key", "p")
+        self.assert_usage_error("--public-key is required", "check", "--key", "k")
+        for option in (IMAGE, ["--version", "1"], ["--out", "x"], ["--base-image"], ["--no-java-runtime"]):
+            with self.subTest(option=option):
+                self.assert_usage_error(
+                    f"{option[0]} is not for check", "check", "--key", "k", "--public-key", "p", *option
+                )
+        # the license options publish would refuse after the push
+        self.assert_usage_error(
+            "the license options are not valid", "check", "--key", "k", "--public-key", "p",
+            "--license", "Apache 2.0", "--license-url", "https://www.apache.org/licenses/LICENSE-2.0",
+        )
+
+    def test_check_needs_no_image_and_stops_where_publish_would(self):
+        with tempfile.TemporaryDirectory() as directory:
+            public_key = Path(directory) / "cosign.pub"
+            public_key.write_text("key")
+            result = image_sbom("check", "--key", "k", "--public-key", str(public_key), *LICENSE)
+            self.assertEqual(1, result.returncode, result.stderr.decode())
+            self.assertRegex(result.stderr.decode(), "cannot create /dev/null/none|pinned tools exist for Linux only")
+            result = image_sbom("check", "--key", "k", "--public-key", str(public_key), env={"COSIGN_REPOSITORY": "y"})
+            self.assertEqual(1, result.returncode, result.stderr.decode())
+            self.assertIn(b"COSIGN_REPOSITORY is set", result.stderr)
+
     def test_a_base_image_needs_no_license_and_takes_none(self):
-        self.assertUsageError(
+        self.assert_usage_error(
             "a base image takes no license options", "generate", "--base-image", *IMAGE, "--version", "1",
             "--out", "x", "--license", "MIT",
         )
-        self.assertPastTheChecks("generate", "--base-image", *IMAGE, "--version", "1")
+        self.assert_past_the_checks("generate", "--base-image", *IMAGE, "--version", "1")
 
     def test_no_java_runtime_is_not_for_a_base_image(self):
-        self.assertUsageError(
+        self.assert_usage_error(
             "--no-java-runtime is not for a base image", "generate", "--base-image", *IMAGE, "--version", "1",
             "--out", "x", "--no-java-runtime",
         )
@@ -238,7 +262,7 @@ class CommandLineTest(unittest.TestCase):
         # noinspection HttpUrlsUsage
         for url in ("http://www.hivemq.com/cosign.pub", "HTTP://www.hivemq.com/cosign.pub"):
             with self.subTest(url=url):
-                self.assertUsageError(
+                self.assert_usage_error(
                     "--public-key must be an https URL or a file", "verify", *IMAGE, "--out", "x", "--public-key", url
                 )
 

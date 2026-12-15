@@ -13,7 +13,7 @@ The release pipelines call it after the push, signed image or not. README.md des
 
 ## Key Files
 
-- `bin/image-sbom`, the commands `generate`, `publish` and `verify`; sourcing it defines the functions without running
+- `bin/image-sbom`, the commands `generate`, `publish`, `verify` and `check`; sourcing it defines the functions without running
   `main`, which `tests/referrers.sh`, `tests/test_sbom_bundles.py` and `tests/test_script_functions.py` use
 - `lib/tools.sh`, downloads the pinned tools and checks them against `tools.env`
 - `lib/image_sbom/cli.py`, the Python commands the script calls, with their exit codes in the module docstring

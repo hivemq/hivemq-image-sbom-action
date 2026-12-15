@@ -42,6 +42,7 @@ bin/image-sbom generate --image <repository>:<tag> --version <version> --out <di
 bin/image-sbom publish  --image <repository>:<tag> --version <version> --out <dir> <license>
                         --key <cosign key> --public-key <cosign public key> [--no-java-runtime]
 bin/image-sbom verify   --image <repository>:<tag> --out <dir> --public-key <cosign public key>
+bin/image-sbom check    --key <cosign key> --public-key <cosign public key> [<license>]
 ```
 
 `<license>` is `--license <SPDX id or LicenseRef->` with `--license-url <url of the terms>`, and optionally
@@ -79,6 +80,10 @@ deprecated id as given.
 - `verify` checks that each platform image and the index carry the files of `<out>` as verified attestations: each
   file must equal, byte for byte, the SBOM of its platform image's attestation, the index must carry the same JSON,
   which cosign may have written in another form, and each `.sha256` must match its file.
+- `check` checks what `publish` needs before an image is pushed, so that a release pipeline can run it before a push it
+  cannot undo: Python 3.11 or later, the pinned tools, `--public-key`, a `--key` that `COSIGN_PASSWORD` unlocks and
+  that belongs to `--public-key`, the license options when given, and no `COSIGN_REPOSITORY`. It takes no image and
+  touches no registry; the action runs it with `command: check`, the keys and the license inputs.
 - `--no-java-runtime` is for an image that ships no Java runtime, such as the operator's init image; it skips the
   vendor correction of the runtime entry, and a runtime syft finds fails the step.
 - `--base-image` scans a base image to check its runtime entry early; it takes no license options and no
@@ -95,7 +100,7 @@ Environment:
 - `IMAGE_SBOM_TOOLS_DIR` names the cache of the pinned tools, `~/.cache/hivemq-image-sbom` unless set.
 - `IMAGE_SBOM_USE_PATH=1` takes syft, crane, cosign and the CycloneDX CLI from `PATH` instead of the pinned downloads,
   for local development. Each command takes only the tools it runs: `generate` needs no cosign, `verify` neither syft
-  nor the CycloneDX CLI.
+  nor the CycloneDX CLI, and `check` installs those of `publish`.
 - `IMAGE_SBOM_ATTEST_FLAGS` and `IMAGE_SBOM_VERIFY_FLAGS` add cosign flags, split at spaces with no quoting, for tests
   against a local registry only; the script warns when they are set.
 
